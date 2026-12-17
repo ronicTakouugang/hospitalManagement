@@ -13,6 +13,8 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource/alice": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
     "bcryptjs": "^3.0.3",
     "embedded-postgres": "18.7.0-beta.19",
     "express": "^5.3.0",
@@ -20,7 +22,8 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

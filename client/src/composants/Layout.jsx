@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+﻿import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useSession } from '../contexte/Session.jsx';
 import { useMessages, ZoneMessages } from '../contexte/Messages.jsx';
 import { majusculeInitiale } from '../outils/format.js';
@@ -35,7 +35,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen">
       <aside className="w-64 shrink-0 border-r border-slate-200 bg-white">
-        <p className="px-6 py-6 text-lg font-semibold text-teal-700">Gestion hospitalière</p>
+        <p className="px-6 py-6 text-lg font-semibold text-teal-700">MediCare</p>
         <nav className="px-3">
           <ul className="space-y-1">
             {entrees.map((e) => (

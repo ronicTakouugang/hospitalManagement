@@ -34,21 +34,39 @@ async function baseExiste() {
   }
 }
 
+/** Un PostgreSQL répond-il déjà sur ce port (lancement précédent resté actif) ? */
+async function dejaDemarre() {
+  const client = new pg.Client({ ...BASE, database: 'postgres', connectionTimeoutMillis: 1500 });
+  try {
+    await client.connect();
+    await client.end();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let demarreIci = false;
+
 async function arreter() {
   try {
-    await serveur.stop();
+    if (demarreIci) await serveur.stop();
   } finally {
     process.exit(0);
   }
 }
 
 try {
-  if (!fs.existsSync(path.join(DOSSIER_DONNEES, 'PG_VERSION'))) {
-    console.log('Premier lancement : création de la base PostgreSQL…');
-    await serveur.initialise();
+  if (await dejaDemarre()) {
+    console.log(`PostgreSQL tournait déjà sur le port ${BASE.port} : on le réutilise.`);
+  } else {
+    if (!fs.existsSync(path.join(DOSSIER_DONNEES, 'PG_VERSION'))) {
+      console.log('Premier lancement : création de la base PostgreSQL…');
+      await serveur.initialise();
+    }
+    await serveur.start();
+    demarreIci = true;
   }
-
-  await serveur.start();
 
   if (!(await baseExiste())) {
     await serveur.createDatabase(BASE.database);
@@ -62,7 +80,10 @@ try {
   process.on('SIGTERM', arreter);
   setInterval(() => {}, 1 << 30); // garde le processus en vie
 } catch (err) {
-  console.error('Impossible de démarrer PostgreSQL :', err.message ?? err);
-  await serveur.stop().catch(() => {});
+  console.error(
+    'Impossible de démarrer PostgreSQL :',
+    err?.message ?? err ?? `le port ${BASE.port} est peut-être occupé par un autre programme.`,
+  );
+  if (demarreIci) await serveur.stop().catch(() => {});
   process.exit(1);
 }
