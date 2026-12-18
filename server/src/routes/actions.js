@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool, premiereLigne } from '../db.js';
 import { exigerRole } from '../auth.js';
 import { aujourdhui } from './tableauDeBord.js';
+import { MESSAGES_BASCULE, basculerHorsService } from '../lits.js';
 
 // Actions des tableaux de bord. Chaque route vérifie le rôle, puis que
 // l'objet visé relève bien de l'utilisateur (son unité, son dossier...).
@@ -103,15 +104,9 @@ routeur.patch('/lits/:lit', exigerRole(RESPONSABLE), async (req, res, next) => {
     const horsService = req.body?.horsService;
     if (typeof horsService !== 'boolean') return res.status(400).json({ message: 'Requête invalide.' });
 
-    const n = await executer(
-      `UPDATE LIT l SET lit_hors_service = $3
-        WHERE l.code_unite = $1 AND l.num_lit = $2
-          AND ($3 = FALSE OR NOT EXISTS (SELECT 1 FROM HOSPITALISATION h
-                                          WHERE h.code_unite = l.code_unite AND h.num_lit = l.num_lit
-                                            AND h.date_sortie IS NULL))`,
-      [unite, req.params.lit, horsService],
-    );
-    if (n === 0) return res.status(409).json({ message: 'Un lit occupé ne peut pas être mis hors service.' });
+    const etat = await basculerHorsService(unite, req.params.lit, horsService);
+    if (etat === 'introuvable') return res.status(404).json({ message: MESSAGES_BASCULE.introuvable });
+    if (etat === 'occupe') return res.status(409).json({ message: 'Un lit occupé ne peut pas être mis hors service.' });
     res.json({
       message: horsService ? `Le lit ${req.params.lit} est hors service.` : `Le lit ${req.params.lit} est remis en service.`,
     });

@@ -127,7 +127,7 @@ export default function Administrateur({ d, agir, bientot }) {
       cache: true,
       classe: 'text-right',
       rendu: (u) => (
-        <BoutonIcone icone="droite" libelle={`Détail de l'unité ${u.libelle}`} onClick={() => bientot(`Unité ${u.libelle}`)} />
+        <BoutonIcone icone="droite" libelle={`Détail de l'unité ${u.libelle}`} onClick={() => naviguer(`/unites/${u.code}`)} />
       ),
     },
   ];
@@ -254,7 +254,7 @@ export default function Administrateur({ d, agir, bientot }) {
         <Panneau className="px-6 pb-3 pt-5">
           <div className="flex items-center justify-between">
             <TitrePanneau>Unités de soins</TitrePanneau>
-            <Bouton rond onClick={() => bientot('Créer une unité')}>
+            <Bouton rond onClick={() => naviguer('/unites', { state: { creer: true } })}>
               Créer une unité
             </Bouton>
           </div>
@@ -262,7 +262,7 @@ export default function Administrateur({ d, agir, bientot }) {
             colonnes={colonnesUnites}
             lignes={d.unites}
             cle={(u) => u.code}
-            vide={<Vide texte="Aucune unité de soins n'est encore créée." action={() => bientot('Créer une unité')} libelleAction="Créer la première unité" />}
+            vide={<Vide texte="Aucune unité de soins n'est encore créée." action={() => naviguer('/unites', { state: { creer: true } })} libelleAction="Créer la première unité" />}
           />
         </Panneau>
 

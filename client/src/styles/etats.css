@@ -254,6 +254,8 @@
   }
   .entree-liste:hover { background: var(--surface-hover); }
   .entree-liste[aria-current='page'] { background: var(--surface-sunken); font-weight: 600; }
+  /* Unité : nom et compte sur une ligne, jauge d'occupation dessous */
+  .entree-unite { flex-direction: column; align-items: stretch; gap: var(--space-2); padding-block: var(--space-3); }
   .ligne-referentiel[data-courante] { background: var(--accent-tint); box-shadow: none; }
   .ligne-referentiel[data-courante] + .ligne-referentiel { box-shadow: none; }
   .corps-liste { transition: opacity var(--duree-survol) var(--courbe-entree); }
@@ -552,6 +554,9 @@
   /* Référentiels : listes, tableau, panneau d'édition (ouvert ou non) */
   .grille-referentiels { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr); }
   .grille-referentiels[data-panneau='true'] { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr) var(--size-colonne); }
+  /* Unités et lits : même grille que les référentiels */
+  .grille-unites { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr); }
+  .grille-unites[data-panneau='true'] { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr) var(--size-colonne); }
   /* Prise de rendez-vous : parcours et récapitulatif ; étape 3 en deux colonnes */
   .grille-rdv { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
   .grille-etape-creneau { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

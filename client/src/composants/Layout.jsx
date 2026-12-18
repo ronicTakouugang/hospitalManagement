@@ -18,7 +18,7 @@ const RAIL = {
   infirmier: [['accueil', 'Accueil'], ['lit', 'Mon unité', ACCUEIL], ['patients', 'Patients'], ['document', 'Traitements']],
   'secrétaire médicale': [['accueil', 'Accueil', ACCUEIL], ['calendrier', 'Agenda', '/agenda'], ['patients', 'Patients'], ['lit', 'Admissions']],
   "responsable d'unité": [['accueil', 'Accueil'], ['lit', 'Lits de mon unité', ACCUEIL], ['patients', 'Patients'], ['equipe', 'Équipe']],
-  administrateur: [['accueil', 'Accueil'], ['equipe', 'Personnel', ACCUEIL], ['lit', 'Unités et lits'], ['reglages', 'Référentiels', '/referentiels']],
+  administrateur: [['accueil', 'Accueil'], ['equipe', 'Personnel', ACCUEIL], ['lit', 'Unités et lits', '/unites'], ['reglages', 'Référentiels', '/referentiels']],
   patient: [['accueil', 'Accueil', ACCUEIL], ['calendrier', 'Mes rendez-vous'], ['personne', 'Mon profil', '/mon-profil']],
 };
 
@@ -26,6 +26,7 @@ function estActive(icone, page, pathname, role) {
   if (page === pathname) return true;
   if (pathname.startsWith('/rendez-vous/')) return icone === 'calendrier';
   if (pathname.startsWith('/referentiels')) return icone === 'reglages';
+  if (pathname.startsWith('/unites')) return icone === 'lit';
   if (/^\/patients\/[^/]+\/ordonnance$/.test(pathname)) return icone === 'document';
   if (/^\/(patients|ordonnances)\//.test(pathname)) return icone === (role === 'patient' ? 'accueil' : 'patients');
   return false;

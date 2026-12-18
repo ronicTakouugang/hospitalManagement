@@ -15,6 +15,7 @@ export const ECRANS = [
   { motif: '/rendez-vous/nouveau', titre: 'Prendre un rendez-vous', retour: () => '/tableau-de-bord' },
   { motif: '/referentiels/:liste?', titre: 'Référentiels' },
   { motif: '/agenda', titre: 'Agenda' },
+  { motif: '/unites/:code?', titre: 'Unités et lits' },
   { motif: '/inscription', titre: 'Créer mon espace patient', retour: () => '/', outils: false },
 ];
 
