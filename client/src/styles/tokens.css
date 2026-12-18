@@ -1,0 +1,191 @@
+/* =====================================================================
+   MediCare — jetons de conception
+   Toute valeur visuelle des tableaux de bord vient d'ici. Les classes
+   Tailwind y sont adossées dans index.css (@theme), les états
+   interactifs dans etats.css.
+
+   Couleur en OKLCH. Contrastes vérifiés (WCAG, texte sur fond) :
+     muted / surface .......... 6,2:1    muted / sunken ...... 5,8:1
+     accent / surface ......... 5,5:1    accent / accent-tint  4,9:1
+     on-accent / accent ....... 5,5:1    statuts ............. 6,5 à 8,1:1
+     monogrammes .............. 6,2 à 6,8:1
+   ===================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------
+     Couleur — une seule teinte d'accent (186, le vert MediCare)
+     --------------------------------------------------------------- */
+  --hue-accent: 186;
+
+  --accent: oklch(0.51 0.085 var(--hue-accent));
+  --accent-strong: oklch(0.45 0.08 var(--hue-accent));
+  --accent-deep: oklch(0.33 0.05 var(--hue-accent));
+  --accent-tint: oklch(0.96 0.025 var(--hue-accent));
+  --accent-tint-strong: oklch(0.92 0.04 var(--hue-accent));
+  --accent-line: oklch(0.78 0.07 var(--hue-accent));
+  --accent-ring: oklch(0.51 0.085 var(--hue-accent) / 0.4);
+  --on-accent: oklch(1 0 0);
+
+  /* Neutres, très légèrement tirés vers l'accent */
+  --ink: oklch(0.22 0.006 200);
+  --ink-soft: oklch(0.36 0.008 200);
+  --muted: oklch(0.49 0.01 200);
+  --page: oklch(0.935 0.002 200);
+  --surface: oklch(1 0 0);
+  --surface-sunken: oklch(0.972 0.002 200);
+  --surface-hover: oklch(0.955 0.003 200);
+  --surface-pressed: oklch(0.935 0.004 200);
+  --line: oklch(0.925 0.003 200);
+  --line-strong: oklch(0.87 0.004 200);
+
+  /* Surface sombre (carte du prochain rendez-vous) */
+  --inverse: oklch(0.3 0.045 var(--hue-accent));
+  --on-inverse: oklch(1 0 0);
+  --on-inverse-muted: oklch(0.86 0.02 var(--hue-accent));
+  --on-inverse-accent: oklch(0.85 0.08 var(--hue-accent));
+  --inverse-raised: oklch(1 0 0 / 0.1);
+  --inverse-raised-hover: oklch(1 0 0 / 0.16);
+
+  /* Données (lits) : même teinte, trois clartés */
+  --data-occupe: var(--accent);
+  --data-libre: oklch(0.8 0.06 var(--hue-accent));
+  --data-hors-service: var(--line-strong);
+
+  /* ---------------------------------------------------------------
+     Statuts — une formule : chroma fixe, clarté par rang.
+     Deux statuts à distinguer n'ont jamais le même rang.
+       rang 0 : fond L .955   texte L .45
+       rang 1 : fond L .93    texte L .41
+       rang 2 : fond L .905   texte L .37
+     --------------------------------------------------------------- */
+  --statut-c-fond: 0.04;
+  --statut-c-texte: 0.1;
+  --rang0-fond: 0.955;
+  --rang0-texte: 0.45;
+  --rang1-fond: 0.93;
+  --rang1-texte: 0.41;
+  --rang2-fond: 0.905;
+  --rang2-texte: 0.37;
+
+  --statut-attente-fond: oklch(var(--rang0-fond) var(--statut-c-fond) 75);
+  --statut-attente-texte: oklch(var(--rang0-texte) var(--statut-c-texte) 75);
+  --statut-succes-fond: oklch(var(--rang1-fond) var(--statut-c-fond) 150);
+  --statut-succes-texte: oklch(var(--rang1-texte) var(--statut-c-texte) 150);
+  --statut-info-fond: oklch(var(--rang2-fond) var(--statut-c-fond) 250);
+  --statut-info-texte: oklch(var(--rang2-texte) var(--statut-c-texte) 250);
+  --statut-danger-fond: oklch(var(--rang2-fond) var(--statut-c-fond) 25);
+  --statut-danger-texte: oklch(var(--rang2-texte) var(--statut-c-texte) 25);
+  --statut-danger-fond-survol: oklch(0.88 var(--statut-c-fond) 25);
+  /* Neutre : rang à part (le plus clair), pour se distinguer de « attente » */
+  --statut-neutre-fond: oklch(0.972 0 0);
+  --statut-neutre-texte: oklch(0.49 0 0);
+  --statut-accent-fond: var(--accent-tint);
+  --statut-accent-texte: var(--accent);
+
+  /* ---------------------------------------------------------------
+     Monogrammes — six teintes, même formule (fond .93/.035, texte .43/.09)
+     --------------------------------------------------------------- */
+  --mono-fond-l: 0.93;
+  --mono-fond-c: 0.035;
+  --mono-texte-l: 0.43;
+  --mono-texte-c: 0.09;
+  --mono-h0: 25;
+  --mono-h1: 70;
+  --mono-h2: 115;
+  --mono-h3: 150;
+  --mono-h4: 200;
+  --mono-h5: 250;
+
+  /* ---------------------------------------------------------------
+     Typographie — huit pas
+     --------------------------------------------------------------- */
+  --police: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --fs-11: 11px;  --lh-11: 16px;
+  --fs-12: 12px;  --lh-12: 16px;
+  --fs-13: 13px;  --lh-13: 20px;
+  --fs-14: 14px;  --lh-14: 20px;
+  --fs-16: 16px;  --lh-16: 24px;
+  --fs-20: 20px;  --lh-20: 28px;
+  --fs-28: 28px;  --lh-28: 32px;
+  --fs-40: 40px;  --lh-40: 44px;
+  --track-16: -0.01em;
+  --track-28: -0.02em;
+
+  /* ---------------------------------------------------------------
+     Espacement — base 4 : 4 8 12 16 20 24 32 40 48 64
+     --------------------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Dimensions des composants (toutes sur la grille de 4) */
+  --size-rail: 88px;
+  --size-colonne: 300px;
+  --size-colonne-patient: 304px;
+  --size-champ-min: 200px;     /* largeur minimale d'un champ de formulaire */
+  --size-icone-sm: 16px;
+  --size-icone-md: 18px;
+  --size-icone-lg: 20px;
+  --size-point: 8px;
+  --size-point-sm: 6px;
+  --size-trait: 2px;
+  --size-barre: 8px;
+  --size-barre-lit: 8px;
+  --size-jauge: 112px;
+  --size-avatar-xs: 24px;
+  --size-avatar-sm: 32px;
+  --size-avatar-md: 40px;
+  --size-avatar-lg: 56px;
+  --size-avatar-xl: 88px;
+  --size-controle-sm: 32px;
+  --size-controle: 40px;
+  --size-controle-lg: 48px;
+  --size-date: 56px;
+  --size-heure: 52px;          /* hauteur d'une heure dans « Ma journée » */
+  --size-heure-agenda: 76px;   /* hauteur d'une heure dans l'agenda */
+  --size-ligne-frise: 60px;    /* hauteur d'une ligne de la frise du jour */
+  --size-graphique: 120px;
+  --size-evenement: 44px;
+  --size-evenement-max: 360px;
+  --size-axe-heures: 48px;
+  --size-interrupteur-l: 48px;
+  --size-interrupteur-h: 28px;
+  --size-interrupteur-pouce: 20px;
+
+  /* ---------------------------------------------------------------
+     Rayons
+     --------------------------------------------------------------- */
+  --r-controle: 6px;
+  --r-champ: 10px;
+  --r-carte: 14px;
+  --r-panneau: 20px;
+  --r-cadre: 28px;
+  --r-pastille: 999px;
+
+  /* ---------------------------------------------------------------
+     Élévation — quatre niveaux, ombres superposées
+     --------------------------------------------------------------- */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.03);
+  --elevation-2: 0 4px 8px -2px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --elevation-3: 0 24px 60px -32px rgb(0 0 0 / 0.3);
+
+  /* ---------------------------------------------------------------
+     Mouvement (voir MOTION.md)
+     --------------------------------------------------------------- */
+  --duree-appui: 80ms;
+  --duree-survol: 120ms;
+  --duree-standard: 180ms;
+  --duree-panneau: 260ms;
+  --duree-sortie: 140ms;
+  --courbe-entree: cubic-bezier(0.32, 0.72, 0, 1);
+  --courbe-sortie: ease-out;
+  --decalage-liste: 24ms;
+}

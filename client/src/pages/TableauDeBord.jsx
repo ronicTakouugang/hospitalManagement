@@ -1,181 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSession } from '../contexte/Session.jsx';
 import { useMessages } from '../contexte/Messages.jsx';
 import { api } from '../api.js';
-import { age, dateFr, depuis, heureFr, majusculeInitiale } from '../outils/format.js';
-import { BadgeStatut, Bloc, Carte, CartesLits, Tableau, Vide } from '../composants/Elements.jsx';
-
-// ---------------------------------------------------------------------
-// Un composant par rôle
-// ---------------------------------------------------------------------
-
-function Medecin({ d }) {
-  return (
-    <Bloc titre="Mes rendez-vous du jour">
-      {d.rendezVous.length === 0 ? (
-        <Vide>Aucun rendez-vous prévu aujourd'hui.</Vide>
-      ) : (
-        <Tableau
-          lignes={d.rendezVous}
-          colonnes={[
-            {
-              titre: 'Heure',
-              rendu: (r) => (
-                <span className="whitespace-nowrap">
-                  {heureFr(r.heure)} <span className="text-slate-400">· {r.duree} min</span>
-                </span>
-              ),
-            },
-            {
-              titre: 'Patient',
-              rendu: (r) => (
-                <>
-                  {r.prenomPatient} {r.nomPatient}{' '}
-                  <span className="text-slate-400">· {age(r.dateNaissance)} ans</span>
-                </>
-              ),
-            },
-            { titre: 'Motif', rendu: (r) => r.motif },
-            { titre: 'Statut', rendu: (r) => <BadgeStatut statut={r.statut} /> },
-          ]}
-        />
-      )}
-    </Bloc>
-  );
-}
-
-function Infirmier({ d }) {
-  if (!d.unite) {
-    return <Vide>Vous n'êtes rattaché à aucune unité pour le moment.</Vide>;
-  }
-  return (
-    <>
-      <Bloc titre="Occupation de mon unité" sousTitre={d.unite}>
-        {d.lits.total === 0 ? <Vide>Aucun lit n'est enregistré dans votre unité.</Vide> : <CartesLits lits={d.lits} />}
-      </Bloc>
-      <Bloc titre="Traitements">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Carte
-            libelle="Prescriptions en cours"
-            valeur={d.prescriptionsEnCours}
-            detail="patients hospitalisés dans l'unité"
-          />
-        </div>
-      </Bloc>
-    </>
-  );
-}
-
-function Secretaire({ d }) {
-  return (
-    <>
-      <Bloc titre="Rendez-vous du jour" sousTitre="Tous médecins confondus">
-        {d.rendezVous.length === 0 ? (
-          <Vide>Aucun rendez-vous prévu aujourd'hui.</Vide>
-        ) : (
-          <Tableau
-            lignes={d.rendezVous}
-            colonnes={[
-              { titre: 'Heure', rendu: (r) => <span className="whitespace-nowrap">{heureFr(r.heure)}</span> },
-              { titre: 'Médecin', rendu: (r) => `Dr ${r.prenomMedecin} ${r.nomMedecin}` },
-              { titre: 'Patient', rendu: (r) => `${r.prenomPatient} ${r.nomPatient}` },
-              { titre: 'Motif', rendu: (r) => r.motif },
-              { titre: 'Statut', rendu: (r) => <BadgeStatut statut={r.statut} /> },
-            ]}
-          />
-        )}
-      </Bloc>
-
-      <Bloc titre="Patients en attente de lit" sousTitre="Hospitalisations sans lit affecté">
-        {d.enAttenteDeLit.length === 0 ? (
-          <Vide>Tous les patients hospitalisés ont un lit.</Vide>
-        ) : (
-          <Tableau
-            lignes={d.enAttenteDeLit}
-            colonnes={[
-              {
-                titre: 'Patient',
-                rendu: (h) => (
-                  <>
-                    {h.prenomPatient} {h.nomPatient}{' '}
-                    <span className="text-slate-400">· {age(h.dateNaissance)} ans</span>
-                  </>
-                ),
-              },
-              { titre: "Motif d'admission", rendu: (h) => h.motif },
-              { titre: 'Admis le', rendu: (h) => <span className="whitespace-nowrap">{dateFr(h.dateEntree)}</span> },
-              {
-                titre: 'Attente',
-                rendu: (h) => <span className="whitespace-nowrap">En attente de lit {depuis(h.dateEntree)}</span>,
-              },
-            ]}
-          />
-        )}
-      </Bloc>
-    </>
-  );
-}
-
-function ResponsableUnite({ d }) {
-  if (!d.unite) {
-    return (
-      <Bloc titre="Lits de mon unité">
-        <Vide>Aucune unité ne vous est confiée pour le moment.</Vide>
-      </Bloc>
-    );
-  }
-  const etage = d.unite.etage === 0 ? 'rez-de-chaussée' : `étage ${d.unite.etage}`;
-  return (
-    <Bloc titre="Lits de mon unité" sousTitre={`${d.unite.libelle} · ${d.unite.batiment}, ${etage}`}>
-      {d.lits.total === 0 ? <Vide>Aucun lit n'est enregistré dans votre unité.</Vide> : <CartesLits lits={d.lits} />}
-    </Bloc>
-  );
-}
-
-function Administrateur({ d }) {
-  const c = d.compteurs;
-  return (
-    <Bloc titre="Vue d'ensemble de l'établissement">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Carte libelle="Membres du personnel" valeur={c.personnel} />
-        <Carte libelle="Unités de soins" valeur={c.unites} />
-        <Carte libelle="Lits" valeur={c.lits} />
-        <Carte libelle="Patients" valeur={c.patients} />
-      </div>
-    </Bloc>
-  );
-}
-
-function Patient({ d }) {
-  return (
-    <Bloc titre="Mes prochains rendez-vous">
-      {d.rendezVous.length === 0 ? (
-        <Vide>Vous n'avez aucun rendez-vous à venir.</Vide>
-      ) : (
-        <ul className="space-y-3">
-          {d.rendezVous.map((r) => (
-            <li
-              key={r.id}
-              className="flex items-start justify-between gap-6 rounded-lg border border-slate-200 bg-white p-5"
-            >
-              <div>
-                <p className="font-medium">
-                  {majusculeInitiale(dateFr(r.date, { avecJour: true }))} à {heureFr(r.heure)}
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Dr {r.prenomMedecin} {r.nomMedecin}
-                  {r.specialite && ` · ${r.specialite}`}
-                </p>
-                <p className="mt-1 text-sm text-slate-500">{r.motif}</p>
-              </div>
-              <BadgeStatut statut={r.statut} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Bloc>
-  );
-}
+import Medecin from './tableaux/Medecin.jsx';
+import Infirmier from './tableaux/Infirmier.jsx';
+import Secretaire from './tableaux/Secretaire.jsx';
+import ResponsableUnite from './tableaux/ResponsableUnite.jsx';
+import Administrateur from './tableaux/Administrateur.jsx';
+import Patient from './tableaux/Patient.jsx';
+import { Bouton, Panneau, Squelette } from '../composants/Ui.jsx';
 
 const VUES = {
   médecin: Medecin,
@@ -186,58 +19,130 @@ const VUES = {
   patient: Patient,
 };
 
-// ---------------------------------------------------------------------
-// Page
-// ---------------------------------------------------------------------
-
 export default function TableauDeBord() {
   const { utilisateur, sessionPerdue } = useSession();
-  const { erreur: afficherErreur } = useMessages();
+  const messages = useMessages();
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState(null);
+  const [jour, setJour] = useState(null);
 
-  useEffect(() => {
-    let actif = true;
-    api('/tableau-de-bord')
-      .then((d) => actif && setDonnees(d))
-      .catch((e) => {
-        if (!actif) return;
+  const charger = useCallback(
+    async (j = jour) => {
+      try {
+        const d = await api(`/tableau-de-bord${j ? `?jour=${encodeURIComponent(j)}` : ''}`);
+        setDonnees(d);
+        setErreur(null);
+      } catch (e) {
         if (e.statut === 401) {
-          afficherErreur('Votre session a expiré. Merci de vous reconnecter.');
+          messages.erreur('Votre session a expiré. Merci de vous reconnecter.');
           sessionPerdue();
         } else {
           setErreur(e.message);
         }
-      });
-    return () => {
-      actif = false;
-    };
+      }
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    [jour],
+  );
+
+  useEffect(() => {
+    charger(jour);
+  }, [jour, charger]);
+
+  /** Lance une action, affiche son message, puis recharge les données. */
+  const agir = useCallback(
+    async (chemin, { methode = 'POST', corps = {} } = {}) => {
+      try {
+        const r = await api(chemin, { methode, corps });
+        messages.succes(r?.message ?? 'Modification enregistrée.');
+        await charger();
+        return true;
+      } catch (e) {
+        if (e.statut === 401) {
+          messages.erreur('Votre session a expiré. Merci de vous reconnecter.');
+          sessionPerdue();
+        } else {
+          messages.erreur(e.message);
+          await charger();
+        }
+        return false;
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [charger],
+  );
+
+  const bientot = useCallback(
+    (libelle) => messages.info(`« ${libelle} » arrive à une prochaine étape du projet.`),
+    [messages],
+  );
 
   const Vue = VUES[utilisateur.role];
-  const jour = donnees?.jour;
 
+  if (erreur) {
+    return (
+      <Panneau className="m-4 flex flex-wrap items-center gap-4 p-6" role="alert">
+        <p className="flex-1 text-14 text-ink">
+          Le tableau de bord n'a pas pu être chargé : {erreur}
+        </p>
+        <Bouton variante="contour" onClick={() => charger()}>
+          Réessayer
+        </Bouton>
+      </Panneau>
+    );
+  }
+  if (!donnees) return <Chargement patient={utilisateur.role === 'patient'} />;
+
+  return <Vue d={donnees} utilisateur={utilisateur} agir={agir} bientot={bientot} changerJour={setJour} />;
+}
+
+// ---------------------------------------------------------------------
+// Chargement : squelette qui reprend la forme réelle de l'écran
+// ---------------------------------------------------------------------
+function PanneauSquelette({ lignes = 4, avecTitre = true, className = '' }) {
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">Bonjour, {utilisateur.nom}</h1>
-        {jour && <p className="mt-1 text-sm text-slate-500">{majusculeInitiale(dateFr(jour, { avecJour: true }))}</p>}
+    <Panneau className={`space-y-4 p-6 ${className}`}>
+      {avecTitre && <Squelette className="h-6 w-1/2" />}
+      {Array.from({ length: lignes }, (_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Squelette className="size-avatar-md rounded-pastille" />
+          <div className="flex-1 space-y-2">
+            <Squelette className="h-4 w-3/4" />
+            <Squelette className="h-3 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </Panneau>
+  );
+}
+
+function Chargement({ patient }) {
+  if (patient) {
+    return (
+      <div className="grille-patient grid items-start gap-5" aria-busy="true" aria-label="Chargement du tableau de bord">
+        <div className="space-y-5">
+          <Squelette className="h-10 w-1/3" />
+          <Panneau className="h-graphique" />
+          <PanneauSquelette lignes={3} />
+        </div>
+        <PanneauSquelette lignes={4} />
       </div>
-
-      {erreur && (
-        <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          {erreur}
+    );
+  }
+  return (
+    <div className="grille-tableau-bord grid items-start gap-5" aria-busy="true" aria-label="Chargement du tableau de bord">
+      <PanneauSquelette lignes={7} />
+      <div className="space-y-5">
+        <PanneauSquelette lignes={2} />
+        <PanneauSquelette lignes={4} />
+      </div>
+      <div className="space-y-5">
+        <PanneauSquelette lignes={3} />
+        <div className="grid grid-cols-2 gap-5">
+          <PanneauSquelette lignes={1} />
+          <PanneauSquelette lignes={1} />
         </div>
-      )}
-
-      {!donnees && !erreur && <p className="text-sm text-slate-500">Chargement…</p>}
-
-      {donnees && Vue && (
-        <div className="space-y-10">
-          <Vue d={donnees} />
-        </div>
-      )}
+      </div>
     </div>
   );
 }

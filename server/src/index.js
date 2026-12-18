@@ -5,6 +5,7 @@ import session from 'express-session';
 import { PORT_API, SECRET_SESSION, RACINE_PROJET } from './config.js';
 import routesSession from './routes/session.js';
 import routesTableauDeBord from './routes/tableauDeBord.js';
+import routesActions from './routes/actions.js';
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use('/api', (req, res, next) => {
 
 app.use('/api/session', routesSession);
 app.use('/api/tableau-de-bord', routesTableauDeBord);
+app.use('/api', routesActions);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Ressource introuvable.' });

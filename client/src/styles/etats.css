@@ -1,0 +1,395 @@
+/* =====================================================================
+   États interactifs et détails d'exécution des tableaux de bord.
+   Chaque élément interactif définit : repos, survol, focus, appui,
+   désactivé. Le survol ne change que le fond. Le focus n'apparaît
+   qu'au clavier (:focus-visible). Seuls transform et opacity bougent.
+   ===================================================================== */
+
+@layer base {
+  .app {
+    font-family: var(--police);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .app h1,
+  .app h2,
+  .app h3 {
+    text-wrap: balance;
+  }
+  .app p {
+    text-wrap: pretty;
+  }
+  .app ::selection {
+    background: var(--accent-tint-strong);
+    color: var(--ink);
+  }
+  .app *::-webkit-scrollbar {
+    width: var(--space-2);
+    height: var(--space-2);
+  }
+  .app *::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: var(--r-pastille);
+  }
+  .app *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Un seul anneau de focus, jamais de outline supprimé sans remplaçant */
+  .app :where(a, button, input, select, textarea, [tabindex]):focus {
+    outline: none;
+  }
+  .app :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: var(--size-trait) solid var(--accent-ring);
+    outline-offset: var(--size-trait);
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------
+     Socle commun : survol (fond), appui (échelle), désactivé
+     ------------------------------------------------------------------ */
+  .ui-interactif {
+    cursor: pointer;
+    transition:
+      background-color var(--duree-survol) var(--courbe-entree),
+      transform var(--duree-standard) var(--courbe-entree),
+      opacity var(--duree-standard) var(--courbe-entree);
+  }
+  .ui-interactif:disabled,
+  .ui-interactif[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ------------------------------------------------------------------
+     Bouton
+     ------------------------------------------------------------------ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--size-controle);
+    padding-inline: var(--space-5);
+    border-radius: var(--r-champ);
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+    transition-duration: var(--duree-appui);
+  }
+  .btn-sm { height: var(--size-controle-sm); padding-inline: var(--space-3); }
+  .btn-lg { height: var(--size-controle-lg); font-size: var(--fs-16); line-height: var(--lh-16); letter-spacing: var(--track-16); }
+  .btn-plein { width: 100%; }
+  .btn-rond { border-radius: var(--r-pastille); }
+
+  .btn-primaire { background: var(--accent); color: var(--on-accent); }
+  .btn-primaire:hover:not(:disabled) { background: var(--accent-strong); }
+
+  .btn-secondaire { background: var(--surface-sunken); color: var(--ink); }
+  .btn-secondaire:hover:not(:disabled) { background: var(--surface-pressed); }
+
+  .btn-contour { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .btn-contour:hover:not(:disabled) { background: var(--surface-hover); }
+
+  .btn-fantome { background: transparent; color: var(--accent); padding-inline: var(--space-2); }
+  .btn-fantome:hover:not(:disabled) { background: var(--accent-tint); }
+
+  .btn-danger-doux { background: var(--statut-danger-fond); color: var(--statut-danger-texte); }
+  .btn-danger-doux:hover:not(:disabled) { background: var(--statut-danger-fond-survol); }
+
+  .btn-sombre { background: var(--inverse-raised); color: var(--on-inverse); }
+  .btn-sombre:hover:not(:disabled) { background: var(--inverse-raised-hover); }
+  .btn-sur-sombre { background: var(--on-inverse); color: var(--inverse); }
+  .btn-sur-sombre:hover:not(:disabled) { background: var(--accent-tint); }
+
+  /* Bouton icône : carré, ou rond */
+  .btn-icone {
+    width: var(--size-controle-sm);
+    height: var(--size-controle-sm);
+    padding: 0;
+    border-radius: var(--r-champ);
+  }
+  .btn-icone.btn-rond-lg {
+    width: var(--size-controle);
+    height: var(--size-controle);
+    border-radius: var(--r-pastille);
+  }
+  .btn-icone-nu { background: transparent; color: var(--muted); }
+  .btn-icone-nu:hover:not(:disabled) { background: var(--surface-hover); color: var(--ink); }
+
+  /* Entrée du rail : 48px, l'entrée courante en accent profond */
+  .btn-icone.rail-entree { width: var(--size-controle-lg); height: var(--size-controle-lg); }
+  .rail-entree[aria-current='page'],
+  .rail-entree[aria-current='page']:hover { background: var(--accent-deep); color: var(--on-accent); cursor: default; }
+
+  /* ------------------------------------------------------------------
+     Puce de filtre (onglets). Même graisse dans les deux états :
+     la largeur ne change pas à la sélection.
+     ------------------------------------------------------------------ */
+  .puce {
+    height: var(--size-controle-sm);
+    padding-inline: var(--space-4);
+    border-radius: var(--r-pastille);
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+    font-weight: 500;
+    background: var(--surface-sunken);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .puce:hover:not([aria-selected='true']) { background: var(--surface-pressed); }
+  .puce:active { transform: scale(0.98); transition-duration: var(--duree-appui); }
+  .puce[aria-selected='true'] { background: var(--accent-deep); color: var(--on-accent); }
+
+  /* ------------------------------------------------------------------
+     Ligne de liste sélectionnable
+     ------------------------------------------------------------------ */
+  .ligne-liste {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    text-align: left;
+    border-radius: var(--r-champ);
+  }
+  .ligne-liste:hover { background: var(--surface-hover); }
+  .ligne-liste[aria-current='true'] { background: var(--accent-tint); }
+
+  /* ------------------------------------------------------------------
+     Carte cliquable : soulève de 1px au survol, sans changer d'échelle
+     ------------------------------------------------------------------ */
+  .carte-cliquable {
+    border-radius: var(--r-carte);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    text-align: left;
+  }
+  .carte-cliquable:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--surface-sunken);
+  }
+  .carte-cliquable[data-etat='actif'] {
+    background: var(--accent-tint);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+  }
+  .carte-cliquable[data-etat='actif']:hover { background: var(--accent-tint); }
+  .carte-cliquable[data-etat='attenue'] { background: var(--surface-sunken); }
+
+  /* ------------------------------------------------------------------
+     Tuile de lit : bordure complète, l'état est porté par un point
+     ------------------------------------------------------------------ */
+  .tuile-lit {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--r-carte);
+    background: var(--surface);
+    text-align: left;
+  }
+  .tuile-lit[data-etat='occupe'] { border-color: var(--accent-tint-strong); }
+  .tuile-lit[data-etat='hs'] { border-style: dashed; border-color: var(--line-strong); background: var(--surface-sunken); }
+  .tuile-lit[data-cible='true'] { border-color: var(--accent-line); background: var(--accent-tint); }
+  button.tuile-lit:hover:not(:disabled) { transform: translateY(-1px); background: var(--surface-sunken); }
+  button.tuile-lit[data-cible='true']:hover:not(:disabled) { background: var(--accent-tint); }
+
+  /* Choix d'un lit (bouton radio dans une carte) */
+  .choix {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--r-carte);
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--surface);
+    cursor: pointer;
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .choix:hover { background: var(--surface-sunken); }
+  .choix:has(input:checked) { background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .choix:has(input:focus-visible) { outline: var(--size-trait) solid var(--accent-ring); outline-offset: var(--size-trait); }
+  .choix input { accent-color: var(--accent); width: var(--size-icone-sm); height: var(--size-icone-sm); }
+  .choix input:focus-visible { outline: none; }
+
+  /* ------------------------------------------------------------------
+     Ligne de tableau
+     ------------------------------------------------------------------ */
+  .ligne-tableau {
+    box-shadow: inset 0 1px 0 var(--line);
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .ligne-tableau:hover { background: var(--surface-sunken); }
+
+  /* ------------------------------------------------------------------
+     Champ de formulaire
+     ------------------------------------------------------------------ */
+  .champ {
+    width: 100%;
+    height: var(--size-controle-lg);
+    padding-inline: var(--space-4);
+    border-radius: var(--r-champ);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: var(--fs-16);
+    line-height: var(--lh-16);
+    color: var(--ink);
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .champ:hover:not(:disabled) { background: var(--surface-sunken); }
+  .champ:disabled { opacity: 0.45; cursor: not-allowed; }
+  .champ::placeholder { color: var(--muted); }
+  .champ[data-vide='true'] { color: var(--muted); }
+  .champ-recherche {
+    height: var(--size-controle);
+    padding-inline: var(--space-3);
+    background: var(--surface-sunken);
+    box-shadow: none;
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+  }
+  .champ-recherche:hover { background: var(--surface-hover); }
+  .champ-recherche:focus-within {
+    outline: var(--size-trait) solid var(--accent-ring);
+    outline-offset: var(--size-trait);
+  }
+  .champ-recherche input:focus-visible { outline: none; }
+
+  /* ------------------------------------------------------------------
+     Interrupteur
+     ------------------------------------------------------------------ */
+  .interrupteur {
+    position: relative;
+    width: var(--size-interrupteur-l);
+    height: var(--size-interrupteur-h);
+    border-radius: var(--r-pastille);
+    background: var(--line-strong);
+  }
+  .interrupteur[aria-checked='true'] { background: var(--accent); }
+  .interrupteur:hover:not(:disabled) { background: var(--muted); }
+  .interrupteur[aria-checked='true']:hover:not(:disabled) { background: var(--accent-strong); }
+  .interrupteur-pouce {
+    position: absolute;
+    top: var(--space-1);
+    left: var(--space-1);
+    width: var(--size-interrupteur-pouce);
+    height: var(--size-interrupteur-pouce);
+    border-radius: var(--r-pastille);
+    background: var(--surface);
+    box-shadow: var(--elevation-1);
+    transition: transform var(--duree-standard) var(--courbe-entree);
+  }
+  .interrupteur[aria-checked='true'] .interrupteur-pouce {
+    transform: translateX(var(--space-5));
+  }
+
+  /* ------------------------------------------------------------------
+     Monogrammes : six teintes, une seule formule
+     ------------------------------------------------------------------ */
+  .mono { background: oklch(var(--mono-fond-l) var(--mono-fond-c) var(--h)); color: oklch(var(--mono-texte-l) var(--mono-texte-c) var(--h)); }
+  .mono-0 { --h: var(--mono-h0); }
+  .mono-1 { --h: var(--mono-h1); }
+  .mono-2 { --h: var(--mono-h2); }
+  .mono-3 { --h: var(--mono-h3); }
+  .mono-4 { --h: var(--mono-h4); }
+  .mono-5 { --h: var(--mono-h5); }
+
+  /* ------------------------------------------------------------------
+     Squelette de chargement : forme réelle, sans animation
+     ------------------------------------------------------------------ */
+  .squelette {
+    background: var(--surface-sunken);
+    border-radius: var(--r-controle);
+  }
+
+  /* ------------------------------------------------------------------
+     Placement calculé (frises, agenda, graphiques). Les variables
+     --h (heures depuis le début), --d (durée en heures), --x, --y,
+     --l (largeur), --v (valeur 0-1) viennent des données.
+     ------------------------------------------------------------------ */
+  .pos-heure { top: calc(var(--h) * var(--size-heure)); }
+  .pos-heure-agenda { top: calc(var(--h) * var(--size-heure-agenda)); }
+  .haut-heures { height: calc(var(--n) * var(--size-heure) + var(--space-16)); }
+  .haut-heures-agenda { height: calc(var(--n) * var(--size-heure-agenda) + var(--space-5)); }
+  .haut-duree-agenda { height: max(var(--size-controle), calc(var(--d) * var(--size-heure-agenda) - var(--space-1))); }
+  .haut-frise { height: calc(var(--n) * var(--size-ligne-frise) + var(--space-6)); }
+  .pos-frise { top: calc(var(--i) * var(--size-ligne-frise) + var(--space-4)); left: min(var(--x), calc(100% - var(--size-evenement-max))); }
+  .pos-frise-court { top: calc(var(--i) * var(--size-ligne-frise) + var(--space-4)); left: min(var(--x), calc(100% - var(--size-avatar-xl) - var(--space-16))); }
+  .pos-x { left: var(--x); }
+  .pos-xy { left: var(--x); top: var(--y); }
+  .largeur-part { width: var(--l); }
+  .hauteur-part { height: var(--l); }
+  .grille-agenda { grid-template-columns: var(--size-axe-heures) repeat(var(--n), minmax(0, 1fr)); }
+  .grille-tableau-bord { grid-template-columns: var(--size-colonne) var(--size-colonne) minmax(0, 1fr); }
+  .grille-patient { grid-template-columns: minmax(0, 1fr) var(--size-colonne-patient); }
+  .barre-donnee { width: var(--size-barre); border-radius: var(--r-pastille); }
+}
+
+/* Hors couche : la feuille de Sonner est injectée sans couche et
+   l'emporterait sur @layer components. */
+  /* ------------------------------------------------------------------
+     Notifications (Sonner), recalées sur les jetons : on n'anime que
+     transform et opacity, jamais la hauteur.
+     ------------------------------------------------------------------ */
+  [data-sonner-toaster].toasts {
+    --normal-bg: var(--surface);
+    --normal-border: var(--line);
+    --normal-text: var(--ink);
+    --border-radius: var(--r-carte);
+    --gray2: var(--surface-hover);
+    --gray5: var(--line-strong);
+    font-family: var(--police);
+    font-variant-numeric: tabular-nums;
+    transition: transform var(--duree-panneau) var(--courbe-entree);
+  }
+  [data-sonner-toaster].toasts [data-sonner-toast] {
+    transition:
+      transform var(--duree-panneau) var(--courbe-entree),
+      opacity var(--duree-standard) var(--courbe-entree);
+  }
+  [data-sonner-toaster].toasts [data-sonner-toast][data-removed='true'] {
+    transition:
+      transform var(--duree-sortie) var(--courbe-sortie),
+      opacity var(--duree-sortie) var(--courbe-sortie);
+  }
+  [data-sonner-toaster].toasts [data-sonner-toast] > * {
+    transition: opacity var(--duree-standard) var(--courbe-entree);
+  }
+  [data-sonner-toaster].toasts [data-sonner-toast][data-styled='true'] {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+    box-shadow: var(--elevation-2);
+  }
+  [data-sonner-toaster].toasts [data-sonner-toast][data-styled='true'] [data-title] {
+    font-weight: 500;
+    line-height: var(--lh-14);
+  }
+  [data-sonner-toaster].toasts [data-sonner-toast][data-type='success'] [data-icon] { color: var(--accent); }
+  [data-sonner-toaster].toasts [data-sonner-toast][data-type='error'] [data-icon] { color: var(--statut-danger-texte); }
+  [data-sonner-toaster].toasts [data-sonner-toast]:focus-visible,
+  [data-sonner-toaster].toasts [data-close-button]:focus-visible {
+    box-shadow: var(--elevation-2), 0 0 0 var(--size-trait) var(--accent-ring);
+  }
+
+/* =====================================================================
+   Mouvement réduit : plus rien ne bouge, tout prend son état final.
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .app *,
+  .app *::before,
+  .app *::after,
+  [data-sonner-toaster] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

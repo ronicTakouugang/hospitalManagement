@@ -28,6 +28,7 @@ The first run creates the database in `.pgdata/`, the tables and the test data (
 | `npm run dev` | Starts the database, the API and the front together |
 | `npm run base:reinit` | Resets the database to the test data (while `npm run dev` is running) |
 | `npm run empreinte -- "password"` | Prints the bcrypt hash of a password |
+| `npm run modele` | Converts `modeles-sources/stethoscope.fbx` into the colored `client/public/modeles/stethoscope.glb` |
 | `npm run build` | Builds the front into `dist/`, served by the API |
 
 ## Test accounts

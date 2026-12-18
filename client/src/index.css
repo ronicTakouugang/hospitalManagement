@@ -1,4 +1,120 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/etats.css";
+
+/* =====================================================================
+   Configuration Tailwind (v4 : la config vit ici, dans @theme).
+   Chaque clé renvoie à un jeton de tokens.css : bg-accent, text-14,
+   p-4, rounded-carte, shadow-2, w-colonne, ease-entree...
+   Les écrans des tableaux de bord n'utilisent que ces clés ; le
+   script « npm run verifier:jetons » refuse toute valeur en dur.
+   ===================================================================== */
+@theme inline {
+  --font-ui: var(--police);
+
+  /* Couleurs */
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-tint-strong: var(--accent-tint-strong);
+  --color-accent-line: var(--accent-line);
+  --color-on-accent: var(--on-accent);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-on-inverse-muted: var(--on-inverse-muted);
+  --color-on-inverse-accent: var(--on-inverse-accent);
+  --color-inverse-raised: var(--inverse-raised);
+  --color-data-occupe: var(--data-occupe);
+  --color-data-libre: var(--data-libre);
+  --color-data-hs: var(--data-hors-service);
+  --color-attente: var(--statut-attente-texte);
+  --color-attente-fond: var(--statut-attente-fond);
+  --color-succes: var(--statut-succes-texte);
+  --color-succes-fond: var(--statut-succes-fond);
+  --color-info: var(--statut-info-texte);
+  --color-info-fond: var(--statut-info-fond);
+  --color-danger: var(--statut-danger-texte);
+  --color-danger-fond: var(--statut-danger-fond);
+  --color-neutre: var(--statut-neutre-texte);
+  --color-neutre-fond: var(--statut-neutre-fond);
+
+  /* Typographie : huit pas, interlignage et interlettrage compris */
+  --text-11: var(--fs-11);
+  --text-11--line-height: var(--lh-11);
+  --text-12: var(--fs-12);
+  --text-12--line-height: var(--lh-12);
+  --text-13: var(--fs-13);
+  --text-13--line-height: var(--lh-13);
+  --text-14: var(--fs-14);
+  --text-14--line-height: var(--lh-14);
+  --text-16: var(--fs-16);
+  --text-16--line-height: var(--lh-16);
+  --text-16--letter-spacing: var(--track-16);
+  --text-20: var(--fs-20);
+  --text-20--line-height: var(--lh-20);
+  --text-20--letter-spacing: var(--track-16);
+  --text-28: var(--fs-28);
+  --text-28--line-height: var(--lh-28);
+  --text-28--letter-spacing: var(--track-28);
+  --text-40: var(--fs-40);
+  --text-40--line-height: var(--lh-40);
+  --text-40--letter-spacing: var(--track-28);
+
+  /* Dimensions de composants (utilisables en w-, h-, size-, inset-...) */
+  --spacing-rail: var(--size-rail);
+  --spacing-colonne: var(--size-colonne);
+  --spacing-colonne-patient: var(--size-colonne-patient);
+  --spacing-champ-min: var(--size-champ-min);
+  --spacing-icone-sm: var(--size-icone-sm);
+  --spacing-icone-md: var(--size-icone-md);
+  --spacing-icone-lg: var(--size-icone-lg);
+  --spacing-point: var(--size-point);
+  --spacing-point-sm: var(--size-point-sm);
+  --spacing-trait: var(--size-trait);
+  --spacing-barre: var(--size-barre);
+  --spacing-jauge: var(--size-jauge);
+  --spacing-avatar-xs: var(--size-avatar-xs);
+  --spacing-avatar-sm: var(--size-avatar-sm);
+  --spacing-avatar-md: var(--size-avatar-md);
+  --spacing-avatar-lg: var(--size-avatar-lg);
+  --spacing-avatar-xl: var(--size-avatar-xl);
+  --spacing-controle-sm: var(--size-controle-sm);
+  --spacing-controle: var(--size-controle);
+  --spacing-controle-lg: var(--size-controle-lg);
+  --spacing-date: var(--size-date);
+  --spacing-graphique: var(--size-graphique);
+  --spacing-evenement: var(--size-evenement);
+  --spacing-evenement-max: var(--size-evenement-max);
+  --spacing-axe-heures: var(--size-axe-heures);
+
+  /* Rayons */
+  --radius-controle: var(--r-controle);
+  --radius-champ: var(--r-champ);
+  --radius-carte: var(--r-carte);
+  --radius-panneau: var(--r-panneau);
+  --radius-cadre: var(--r-cadre);
+  --radius-pastille: var(--r-pastille);
+
+  /* Élévation */
+  --shadow-0: var(--elevation-0);
+  --shadow-1: var(--elevation-1);
+  --shadow-2: var(--elevation-2);
+  --shadow-3: var(--elevation-3);
+
+  /* Mouvement */
+  --ease-entree: var(--courbe-entree);
+  --ease-sortie: var(--courbe-sortie);
+}
 
 body {
   @apply bg-slate-50 text-slate-800 antialiased;

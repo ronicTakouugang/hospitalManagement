@@ -1,26 +1,24 @@
-﻿import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+﻿import { Outlet, useNavigate } from 'react-router-dom';
 import { useSession } from '../contexte/Session.jsx';
-import { useMessages, ZoneMessages } from '../contexte/Messages.jsx';
-import { majusculeInitiale } from '../outils/format.js';
+import { useMessages } from '../contexte/Messages.jsx';
+import LogoMediCare from './LogoMediCare.jsx';
+import { Icone } from './Ui.jsx';
 
-// Entrées de navigation par rôle. Les écrans propres à chaque rôle
-// s'ajouteront ici au fil du projet.
-const ENTREES_COMMUNES = [{ chemin: '/tableau-de-bord', libelle: 'Tableau de bord' }];
-const ENTREES_PAR_ROLE = {
-  médecin: [],
-  infirmier: [],
-  'secrétaire médicale': [],
-  "responsable d'unité": [],
-  administrateur: [],
-  patient: [],
+// Rail de navigation par rôle. L'entrée « actif » est le tableau de bord
+// affiché ; les autres écrans viendront aux étapes suivantes du projet.
+const RAIL = {
+  médecin: [['accueil', 'Accueil'], ['activite', 'Activité'], ['patients', 'Mes patients', true], ['document', 'Prescriptions'], ['cible', 'Objectifs']],
+  infirmier: [['accueil', 'Accueil'], ['lit', 'Mon unité', true], ['patients', 'Patients'], ['document', 'Traitements']],
+  'secrétaire médicale': [['accueil', 'Accueil'], ['calendrier', 'Agenda', true], ['patients', 'Patients'], ['lit', 'Admissions']],
+  "responsable d'unité": [['accueil', 'Accueil'], ['lit', 'Lits de mon unité', true], ['patients', 'Patients'], ['equipe', 'Équipe']],
+  administrateur: [['accueil', 'Accueil'], ['equipe', 'Personnel', true], ['lit', 'Unités et lits'], ['reglages', 'Référentiels']],
+  patient: [['accueil', 'Accueil', true], ['calendrier', 'Mes rendez-vous'], ['personne', 'Mon profil']],
 };
 
 export default function Layout() {
   const { utilisateur, deconnecter } = useSession();
-  const { succes, erreur } = useMessages();
+  const { succes, erreur, info } = useMessages();
   const naviguer = useNavigate();
-
-  const entrees = [...ENTREES_COMMUNES, ...(ENTREES_PAR_ROLE[utilisateur.role] ?? [])];
 
   async function seDeconnecter() {
     try {
@@ -32,53 +30,47 @@ export default function Layout() {
     }
   }
 
-  return (
-    <div className="flex min-h-screen">
-      <aside className="w-64 shrink-0 border-r border-slate-200 bg-white">
-        <p className="px-6 py-6 text-lg font-semibold text-teal-700">MediCare</p>
-        <nav className="px-3">
-          <ul className="space-y-1">
-            {entrees.map((e) => (
-              <li key={e.chemin}>
-                <NavLink
-                  to={e.chemin}
-                  className={({ isActive }) =>
-                    `block rounded-md px-3 py-2 text-sm ${
-                      isActive
-                        ? 'bg-teal-50 font-medium text-teal-800'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    }`
-                  }
-                >
-                  {e.libelle}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
+  const entrees = RAIL[utilisateur.role] ?? [];
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-end gap-6 border-b border-slate-200 bg-white px-8 py-4">
-          <div className="text-right">
-            <p className="text-sm font-medium">{utilisateur.nom}</p>
-            <p className="text-xs text-slate-500">{majusculeInitiale(utilisateur.role)}</p>
+  return (
+    <div className="app flex min-h-screen bg-surface font-ui text-ink">
+      <div className="flex flex-1">
+        <aside className="flex w-rail shrink-0 flex-col items-center pb-8 pt-6">
+          <div className="flex size-controle-lg items-center justify-center rounded-carte bg-accent-tint-strong" title="MediCare">
+            <LogoMediCare className="size-8" />
           </div>
+
+          <nav className="mt-16 flex flex-col items-center gap-3" aria-label="Navigation principale">
+            {entrees.map(([icone, libelle, actif]) => (
+              <button
+                key={icone}
+                type="button"
+                title={libelle}
+                aria-label={libelle}
+                aria-current={actif ? 'page' : undefined}
+                onClick={actif ? undefined : () => info(`L'écran « ${libelle} » arrive à une prochaine étape du projet.`)}
+                className="ui-interactif btn btn-icone btn-rond-lg btn-icone-nu rail-entree"
+              >
+                <Icone nom={icone} taille="lg" />
+              </button>
+            ))}
+          </nav>
+
           <button
             type="button"
             onClick={seDeconnecter}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+            title={`Se déconnecter (${utilisateur.nom})`}
+            aria-label="Se déconnecter"
+            className="ui-interactif btn btn-icone btn-rond-lg btn-icone-nu mt-auto"
           >
-            Se déconnecter
+            <Icone nom="sortie" taille="lg" />
           </button>
-        </header>
+        </aside>
 
-        <main className="flex-1 px-8 py-8">
+        <main className="min-w-0 flex-1 py-4 pr-4">
           <Outlet />
         </main>
       </div>
-
-      <ZoneMessages />
     </div>
   );
 }

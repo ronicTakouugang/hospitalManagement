@@ -53,3 +53,72 @@ export function depuis(texte) {
   if (n <= 0) return "depuis aujourd'hui";
   return n === 1 ? 'depuis 1 jour' : `depuis ${n} jours`;
 }
+
+/** « 13 décembre » (sans l'année). */
+export function jourMois(texte) {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(versDate(texte));
+}
+
+/** « 17 déc. » */
+export function jourMoisCourt(texte) {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(versDate(texte));
+}
+
+/** « jeudi 17 décembre » */
+export function jourComplet(texte) {
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(
+    versDate(texte),
+  );
+}
+
+/** « 09:30:00 » -> 570 (minutes depuis minuit). */
+export function minutes(heure) {
+  const [h, m] = heure.split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** 570 -> « 9 h 30 » */
+export function heureDepuisMinutes(total) {
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${h} h ${String(m).padStart(2, '0')}`;
+}
+
+/** Ajoute n jours à une date « AAAA-MM-JJ ». */
+export function decalerJour(texte, n) {
+  const d = versDate(texte);
+  d.setDate(d.getDate() + n);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const jj = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${jj}`;
+}
+
+/** Nombre de jours entre deux dates « AAAA-MM-JJ » (b - a). */
+export function ecartJours(a, b) {
+  return Math.round((versDate(b) - versDate(a)) / 86_400_000);
+}
+
+/** « 4 jours », « 1 jour » */
+export function jours(n) {
+  return n === 1 ? '1 jour' : `${n} jours`;
+}
+
+/** « Bâtiment A », 2 -> « bâtiment A, étage 2 » ; abrege : « Bât. A, étage 2 ». */
+export function emplacement(batiment, etage, { abrege = false } = {}) {
+  const b = abrege ? batiment.replace(/^Bâtiment/i, 'Bât.') : batiment.replace(/^Bâtiment/, 'bâtiment');
+  const e = etage === 0 ? 'rez-de-chaussée' : `étage ${etage}`;
+  return `${b}, ${e}`;
+}
+
+/** Minutes écoulées depuis minuit, heure de Paris. */
+export function maintenantMinutes() {
+  const p = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const h = Number(p.find((x) => x.type === 'hour').value);
+  const m = Number(p.find((x) => x.type === 'minute').value);
+  return h * 60 + m;
+}
