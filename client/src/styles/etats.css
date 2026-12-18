@@ -253,6 +253,8 @@
   .champ:disabled { opacity: 0.45; cursor: not-allowed; }
   .champ::placeholder { color: var(--muted); }
   .champ[data-vide='true'] { color: var(--muted); }
+  /* Champ compact : lignes d'un tableau de saisie (ordonnance) */
+  .champ-compact { height: var(--size-controle); padding-inline: var(--space-3); font-size: var(--fs-14); line-height: var(--lh-14); }
   textarea.champ { height: auto; min-height: calc(var(--size-controle-lg) * 2); padding-block: var(--space-3); resize: vertical; }
   .champ[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--statut-danger-texte); }
   .champ-recherche {
@@ -359,6 +361,22 @@
   .grille-dossier-bas { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
   /* Fiche patient : formulaire et aperçu */
   .grille-fiche { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+  /* Rédaction d'une ordonnance : formulaire et aperçu ; lignes de médicaments */
+  .grille-ordonnance { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .grille-lignes {
+    display: grid;
+    grid-template-columns: minmax(0, 10fr) minmax(0, 9fr) minmax(0, 3fr) minmax(0, 3fr) var(--size-controle-sm);
+    column-gap: var(--space-3);
+    align-items: center;
+  }
+  /* Ajout d'une ligne : bouton en pointillés, le survol ne change que le fond */
+  .btn-pointille {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: none;
+    border: 1px dashed var(--line-strong);
+  }
+  .btn-pointille:hover:not(:disabled) { background: var(--surface-sunken); }
   /* Prise de rendez-vous : parcours et récapitulatif ; étape 3 en deux colonnes */
   .grille-rdv { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
   .grille-etape-creneau { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

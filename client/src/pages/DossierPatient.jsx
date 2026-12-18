@@ -394,7 +394,7 @@ function Parcours({ parcours, jour }) {
 // ---------------------------------------------------------------------
 // Dernière ordonnance
 // ---------------------------------------------------------------------
-function DerniereOrdonnance({ ordonnance, naviguer }) {
+function DerniereOrdonnance({ ordonnance, naviguer, rediger }) {
   return (
     <Panneau className="p-6">
       <TitrePanneau>Dernière ordonnance</TitrePanneau>
@@ -413,7 +413,7 @@ function DerniereOrdonnance({ ordonnance, naviguer }) {
           </Bouton>
         </CarteDocument>
       ) : (
-        <Vide texte="Aucune ordonnance n'a encore été rédigée pour ce patient." />
+        <Vide texte="Aucune ordonnance n'a encore été rédigée pour ce patient." action={rediger} libelleAction="Rédiger une ordonnance" />
       )}
     </Panneau>
   );
@@ -504,9 +504,19 @@ export default function DossierPatient() {
   if (!d) return <Chargement />;
 
   const derniereOrdonnance = d.parcours.find((x) => x.type === 'ordonnance');
+  // Seul le médecin prescrit (le serveur le vérifie aussi).
+  const rediger = utilisateur.role === 'médecin' ? () => naviguer(`/patients/${encodeURIComponent(dossier)}/ordonnance`) : undefined;
 
   return (
     <div className="space-y-5">
+      {rediger && (
+        <ActionsEnTete>
+          <Bouton onClick={rediger}>
+            <Icone nom="plus" taille="sm" />
+            Rédiger une ordonnance
+          </Bouton>
+        </ActionsEnTete>
+      )}
       <div className="grille-dossier-haut grid items-stretch gap-5">
         <Identification p={d.patient} peutModifier={d.peutModifier} naviguer={naviguer} />
         <Sejour sejour={d.sejour} dernier={d.dernierSejour} jour={d.jour} feminin={d.patient.sexe === 'F'} />
@@ -523,7 +533,7 @@ export default function DossierPatient() {
       </div>
       <div className="grille-dossier-bas grid items-start gap-5">
         <Parcours parcours={d.parcours} jour={d.jour} />
-        <DerniereOrdonnance ordonnance={derniereOrdonnance} naviguer={naviguer} />
+        <DerniereOrdonnance ordonnance={derniereOrdonnance} naviguer={naviguer} rediger={rediger} />
       </div>
     </div>
   );

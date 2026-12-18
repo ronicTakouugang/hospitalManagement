@@ -9,6 +9,7 @@ import routesActions from './routes/actions.js';
 import routesProfil from './routes/profil.js';
 import routesPatients from './routes/patients.js';
 import routesRendezVous from './routes/rendezVous.js';
+import routesOrdonnances from './routes/ordonnances.js';
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use('/api/tableau-de-bord', routesTableauDeBord);
 app.use('/api/profil', routesProfil);
 app.use('/api', routesPatients);
 app.use('/api', routesRendezVous);
+app.use('/api', routesOrdonnances);
 app.use('/api', routesActions);
 
 app.use('/api', (req, res) => {

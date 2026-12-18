@@ -2,6 +2,10 @@
    Ordonnance imprimable : une feuille A4 propre, sans rail ni en-tête
    d'application, ni messages. Pas de bibliothèque PDF : le navigateur
    imprime (ou enregistre en PDF) cette page.
+   Une seule feuille de style pour deux usages :
+     - la page Ordonnance (depuis le dossier patient) ;
+     - la vue plein écran « Agrandir » de la rédaction (.vue-impression),
+       posée au-dessus de l'application : à l'impression, elle reste seule.
    ===================================================================== */
 
 @layer components {
@@ -16,6 +20,16 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-panneau);
+  }
+
+  /* Vue plein écran : couvre l'application, défile seule. */
+  .vue-impression {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    padding: var(--space-6);
+    background: var(--page);
   }
 }
 
@@ -32,6 +46,16 @@
   .sans-impression,
   [data-sonner-toaster] {
     display: none !important;
+  }
+  /* Vue plein écran ouverte : l'application dessous n'est pas imprimée. */
+  body:has(.vue-impression) .app:not(.vue-impression) {
+    display: none !important;
+  }
+  .vue-impression {
+    position: static;
+    overflow: visible;
+    padding: 0;
+    background: var(--surface);
   }
   /* Le cadre de l'application disparaît : il ne reste que la feuille. */
   .app,

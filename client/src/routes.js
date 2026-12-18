@@ -9,6 +9,7 @@ export const ECRANS = [
   { motif: '/mon-profil', titre: 'Mon profil' },
   { motif: '/patients/nouveau', titre: 'Nouvelle fiche patient', retour: () => '/tableau-de-bord', outils: false },
   { motif: '/patients/:dossier/modifier', titre: 'Modifier la fiche patient', retour: (p) => `/patients/${p.dossier}`, outils: false },
+  { motif: '/patients/:dossier/ordonnance', titre: 'Rédiger une ordonnance', retour: (p) => `/patients/${p.dossier}`, outils: false },
   { motif: '/patients/:dossier', titre: 'Dossier patient', retour: () => '/tableau-de-bord' },
   { motif: '/ordonnances/:numero', titre: 'Ordonnance', retour: () => '/tableau-de-bord' },
   { motif: '/rendez-vous/nouveau', titre: 'Prendre un rendez-vous', retour: () => '/tableau-de-bord' },

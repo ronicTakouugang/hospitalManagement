@@ -10,6 +10,7 @@ const fichiers = [
   join(racine, 'composants', 'Layout.jsx'),
   join(racine, 'composants', 'EnTete.jsx'),
   join(racine, 'composants', 'Planification.jsx'),
+  join(racine, 'composants', 'EditeurLignes.jsx'),
   join(racine, 'composants', 'FeuilleOrdonnance.jsx'),
   join(racine, 'pages', 'TableauDeBord.jsx'),
   join(racine, 'pages', 'MonProfil.jsx'),
@@ -18,6 +19,7 @@ const fichiers = [
   join(racine, 'pages', 'Inscription.jsx'),
   join(racine, 'pages', 'Ordonnance.jsx'),
   join(racine, 'pages', 'PriseRendezVous.jsx'),
+  join(racine, 'pages', 'RedactionOrdonnance.jsx'),
   ...readdirSync(join(racine, 'pages', 'tableaux')).map((f) => join(racine, 'pages', 'tableaux', f)),
 ];
 

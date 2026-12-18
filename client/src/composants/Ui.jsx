@@ -31,6 +31,7 @@ const TRACES = {
   imprimante: 'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z',
   coche: 'M5 12.5l4.5 4.5L19 7',
   droite: 'M9 6l6 6-6 6',
+  croix: 'M7 7l10 10M17 7 7 17',
 };
 
 const TAILLE_ICONE = { sm: 'size-icone-sm', md: 'size-icone-md', lg: 'size-icone-lg' };
@@ -143,7 +144,7 @@ export function Bouton({
 }
 
 /** Bouton icône : « nu » (discret), ou plein (primaire / secondaire). */
-export function BoutonIcone({ icone, libelle, variante = 'nu', grand = false, href, onClick, taille, className = '' }) {
+export function BoutonIcone({ icone, libelle, variante = 'nu', grand = false, href, onClick, taille, disabled, title, className = '' }) {
   const classe = `ui-interactif btn btn-icone ${grand ? 'btn-rond-lg' : ''} ${
     variante === 'nu' ? 'btn-icone-nu' : `btn-${variante}`
   } ${className}`;
@@ -156,7 +157,7 @@ export function BoutonIcone({ icone, libelle, variante = 'nu', grand = false, hr
     );
   }
   return (
-    <button type="button" onClick={onClick} aria-label={libelle} title={libelle} className={classe}>
+    <button type="button" onClick={onClick} aria-label={libelle} title={title ?? libelle} disabled={disabled} className={classe}>
       {contenu}
     </button>
   );
@@ -619,6 +620,7 @@ const SAISIE_MIN = 2;
  *  - variante « champ » : champ de formulaire, le texte choisi reste affiché ;
  *  - variante « recherche » : champ de recherche, il se vide après le choix.
  *  - `extra` : { libelle, onChoix } ajoute une action en fin de liste ;
+ *  - `compact` : hauteur réduite (lignes d'un tableau de saisie).
  */
 export function Autocompletion({
   libelle,
@@ -636,6 +638,7 @@ export function Autocompletion({
   extra,
   messageVide = 'Aucun résultat.',
   variante = 'champ',
+  compact = false,
   className = '',
 }) {
   const id = useId();
@@ -752,7 +755,7 @@ export function Autocompletion({
       onKeyDown={touche}
       onBlur={fermer}
       onFocus={() => elements.length && texte.trim().length >= SAISIE_MIN && !selection && setOuvert(true)}
-      className={variante === 'champ' ? 'champ pr-12' : 'w-full bg-transparent text-14 text-ink placeholder:text-muted'}
+      className={variante === 'champ' ? `champ pr-12 ${compact ? 'champ-compact' : ''}` : 'w-full bg-transparent text-14 text-ink placeholder:text-muted'}
     />
   );
 
