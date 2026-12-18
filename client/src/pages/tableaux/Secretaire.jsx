@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { creneauxLibres } from '../../../../commun/creneaux.js';
+import { JOURS_FERIES, creneauxLibres, joursDeLaSemaine, lundiDe } from '../../../../commun/creneaux.js';
+import { useMessages } from '../../contexte/Messages.jsx';
+import GrilleTemporelle, { LegendeAgenda, refusCreneau } from '../../composants/GrilleTemporelle.jsx';
 import {
   BoutonIcone,
   Bouton,
@@ -30,27 +32,6 @@ import {
   minutes,
 } from '../../outils/format.js';
 
-// Statuts de l'agenda : fond teinté plein et point de couleur, sans barre latérale.
-const STYLE_STATUT = {
-  planifié: { fond: 'bg-info-fond', point: 'bg-info', libelle: 'Planifié' },
-  honoré: { fond: 'bg-succes-fond', point: 'bg-succes', libelle: 'Honoré' },
-  encours: { fond: 'bg-accent-tint-strong', point: 'bg-accent', libelle: 'En cours' },
-  annulé: { fond: 'bg-surface border border-dashed border-line-strong', point: 'bg-data-hs', libelle: 'Annulé' },
-};
-
-function etat(r, aujourdhui) {
-  if (r.statut === 'planifié' && r.date === aujourdhui) {
-    const now = maintenantMinutes();
-    const debut = minutes(r.heure);
-    if (debut <= now && now < debut + r.duree) return 'encours';
-  }
-  return r.statut;
-}
-
-// L'agenda s'affiche de 8 h à 18 h ; les créneaux proposés (9 h à 17 h) sont
-// calculés par la même fonction que la prise de rendez-vous et le serveur.
-const JOUR_DEBUT = 8 * 60;
-
 /** Créneaux de 30 minutes libres pour un médecin un jour donné. */
 function libresDuMedecin(rendezVous, matricule, jour, aujourdhui) {
   return creneauxLibres({
@@ -61,71 +42,61 @@ function libresDuMedecin(rendezVous, matricule, jour, aujourdhui) {
   });
 }
 
-function ColonneAgenda({ rendezVous, aujourdhui, debut }) {
-  return (
-    <div className="relative h-full rounded-carte border border-line bg-sunken">
-      {rendezVous.map((r) => {
-        const e = etat(r, aujourdhui);
-        const s = STYLE_STATUT[e];
-        const annule = e === 'annulé';
-        return (
-          <div
-            key={r.id}
-            title={`${r.prenom} ${r.nom} · ${r.motif}`}
-            className={`pos-heure-agenda haut-duree-agenda absolute inset-x-1 mt-1 overflow-hidden rounded-champ px-2 py-1 ${s.fond}`}
-            style={{ '--h': (minutes(r.heure) - debut) / 60, '--d': r.duree / 60 }}
-          >
-            <p className={`flex items-center gap-1 truncate text-13 ${annule ? 'text-muted line-through' : 'font-semibold text-ink'}`}>
-              <span className={`size-point-sm shrink-0 rounded-pastille ${s.point}`} aria-hidden="true" />
-              <span className="truncate">
-                {r.prenom} {r.nom}
-              </span>
-            </p>
-            <p className="truncate text-12 text-ink-soft">
-              {r.duree > 30 ? `${heureDepuisMinutes(minutes(r.heure))} – ${heureDepuisMinutes(minutes(r.heure) + r.duree)}` : heureDepuisMinutes(minutes(r.heure))}
-              {annule && ' · annulé'}
-            </p>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+const nomJour = (j) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long' }).format(new Date(`${j}T12:00`));
 
+/**
+ * Agenda du tableau de bord : la même grille que la page Agenda
+ * (GrilleTemporelle), médecins en colonnes (jour) ou jours d'un médecin
+ * (semaine). Un bloc s'ouvre dans la page Agenda ; un espace vide lance
+ * la planification préremplie.
+ */
 function Agenda({ d, vue, setVue, medecin, changerJour }) {
-  const lundi = decalerJour(d.jour, -((new Date(`${d.jour}T12:00`).getDay() + 6) % 7));
+  const naviguer = useNavigate();
+  const { info } = useMessages();
+  const maintenant = maintenantMinutes();
+  const lundi = lundiDe(d.jour);
   const colonnes =
     vue === 'Jour'
       ? d.medecins.map((m) => ({
           cle: m.matricule,
+          date: d.jour,
+          matricule: m.matricule,
+          ferie: JOURS_FERIES[d.jour] ?? null,
+          libelleEntete: `Dr ${m.prenom} ${m.nom}`,
           entete: (
-            <>
+            <span className="flex max-w-full items-center gap-2 text-14 font-medium text-ink">
               <Monogramme prenom={m.prenom} nom={m.nom} taille="xs" />
-              Dr {m.nom}
-            </>
+              <span className="truncate">Dr {m.nom}</span>
+            </span>
           ),
-          rdv: d.rendezVous.filter((r) => r.matricule === m.matricule && r.date === d.jour),
+          rendezVous: d.rendezVous.filter((r) => r.matricule === m.matricule && r.date === d.jour),
         }))
-      : [0, 1, 2, 3, 4].map((i) => {
-          const j = decalerJour(lundi, i);
-          return {
-            cle: j,
-            entete: (
-              <span className={j === d.jour ? 'font-semibold text-accent' : ''}>
-                {majusculeInitiale(jourComplet(j).replace(/ \d+ .*/, ''))} {jourMois(j).split(' ')[0]}
-              </span>
-            ),
-            rdv: d.rendezVous.filter((r) => r.matricule === medecin?.matricule && r.date === j),
-          };
-        });
-
-  const tous = colonnes.flatMap((c) => c.rdv);
-  const derniere = tous.length ? Math.max(...tous.map((r) => minutes(r.heure) + r.duree)) : 14 * 60;
-  const finHeure = Math.max(14, Math.ceil(derniere / 60));
-  const heures = [];
-  for (let h = 8; h <= finHeure; h += 1) heures.push(h);
+      : joursDeLaSemaine(lundi).map((j) => ({
+          cle: j,
+          date: j,
+          matricule: medecin?.matricule,
+          ferie: JOURS_FERIES[j] ?? null,
+          libelleEntete: `${jourComplet(j)}${JOURS_FERIES[j] ? ', jour férié' : ''}`,
+          entete: (
+            <span className={`text-14 font-medium ${JOURS_FERIES[j] ? 'text-muted' : j === d.aujourdhui ? 'text-accent' : 'text-ink'}`}>
+              {majusculeInitiale(nomJour(j))} {Number(j.slice(8))}
+            </span>
+          ),
+          rendezVous: d.rendezVous.filter((r) => r.matricule === medecin?.matricule && r.date === j),
+        }));
   const pas = vue === 'Jour' ? 1 : 7;
-  const n = finHeure - 8;
+
+  function ouvrir(r) {
+    const p = new URLSearchParams({ date: r.date, medecin: r.matricule, rdv: r.id });
+    if (vue === 'Jour') p.set('vue', 'jour');
+    naviguer(`/agenda?${p}`);
+  }
+
+  function planifierA(c, minute) {
+    const refus = refusCreneau(c, minute, d.aujourdhui, maintenant);
+    if (refus) info(refus);
+    else naviguer('/rendez-vous/nouveau', { state: { depart: { matricule: c.matricule, date: c.date, heure: minute } } });
+  }
 
   return (
     <Panneau className="px-6 pb-5 pt-5">
@@ -143,42 +114,17 @@ function Agenda({ d, vue, setVue, medecin, changerJour }) {
         </SousTitre>
       )}
 
-      <div className="grille-agenda mt-4 grid gap-x-3" style={{ '--n': colonnes.length }}>
-        <span />
-        {colonnes.map((c) => (
-          <p key={c.cle} className="flex items-center gap-2 truncate pb-2 text-14 font-medium text-ink">
-            {c.entete}
-          </p>
-        ))}
-        <div className="haut-heures-agenda relative" style={{ '--n': n }}>
-          {heures.map((h) => (
-            <span key={h} className="pos-heure-agenda absolute left-0 mt-1 -translate-y-1/2 text-13 text-muted" style={{ '--h': h - 8 }}>
-              {h}:00
-            </span>
-          ))}
-        </div>
-        {colonnes.map((c) => (
-          <div key={c.cle} className="haut-heures-agenda relative" style={{ '--n': n }}>
-            <div className="absolute inset-0">
-              <ColonneAgenda rendezVous={c.rdv} aujourdhui={d.aujourdhui} debut={JOUR_DEBUT} />
-              <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-                {heures.slice(1).map((h) => (
-                  <span key={h} className="pos-heure-agenda absolute inset-x-0 mt-1 h-px bg-line" style={{ '--h': h - 8 }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="mt-4">
+        <GrilleTemporelle
+          colonnes={colonnes}
+          libelle={vue === 'Jour' ? `Agenda des médecins, ${jourComplet(d.jour)}` : `Agenda de Dr ${medecin?.prenom} ${medecin?.nom}, semaine du ${jourMois(lundi)}`}
+          aujourdhui={d.aujourdhui}
+          maintenant={maintenant}
+          onChoisir={ouvrir}
+          onVide={planifierA}
+        />
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-13 text-ink-soft">
-        {['planifié', 'honoré', 'encours', 'annulé'].map((k) => (
-          <span key={k} className="flex items-center gap-2">
-            <span className={`size-point rounded-pastille ${STYLE_STATUT[k].point}`} aria-hidden="true" />
-            {STYLE_STATUT[k].libelle}
-          </span>
-        ))}
-        <span className="text-muted">Survolez un rendez-vous pour voir son motif.</span>
-      </div>
+      <LegendeAgenda aide="Un rendez-vous s'ouvre dans l'agenda ; un espace vide se clique pour planifier." />
     </Panneau>
   );
 }

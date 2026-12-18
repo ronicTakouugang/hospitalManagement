@@ -11,6 +11,7 @@ import routesPatients from './routes/patients.js';
 import routesRendezVous from './routes/rendezVous.js';
 import routesOrdonnances from './routes/ordonnances.js';
 import routesReferentiels from './routes/referentiels.js';
+import routesAgenda from './routes/agenda.js';
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use('/api', routesPatients);
 app.use('/api', routesRendezVous);
 app.use('/api', routesOrdonnances);
 app.use('/api', routesReferentiels);
+app.use('/api', routesAgenda);
 app.use('/api', routesActions);
 
 app.use('/api', (req, res) => {

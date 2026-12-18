@@ -13,7 +13,7 @@
     "modele": "node server/scripts/convertir-stethoscope.js",
     "build": "vite build",
     "verifier:jetons": "node server/scripts/verifier-jetons.js",
-    "test": "node --test commun/creneaux.test.js commun/referentiels.test.js",
+    "test": "node --test commun/creneaux.test.js commun/referentiels.test.js client/src/outils/chevauchements.test.js",
     "test:base": "node --test server/tests/ordonnance.test.js"
   },
   "dependencies": {

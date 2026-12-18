@@ -16,7 +16,7 @@ const ACCUEIL = '/tableau-de-bord';
 const RAIL = {
   médecin: [['accueil', 'Accueil'], ['activite', 'Activité'], ['patients', 'Mes patients', ACCUEIL], ['document', 'Prescriptions'], ['cible', 'Objectifs']],
   infirmier: [['accueil', 'Accueil'], ['lit', 'Mon unité', ACCUEIL], ['patients', 'Patients'], ['document', 'Traitements']],
-  'secrétaire médicale': [['accueil', 'Accueil'], ['calendrier', 'Agenda', ACCUEIL], ['patients', 'Patients'], ['lit', 'Admissions']],
+  'secrétaire médicale': [['accueil', 'Accueil', ACCUEIL], ['calendrier', 'Agenda', '/agenda'], ['patients', 'Patients'], ['lit', 'Admissions']],
   "responsable d'unité": [['accueil', 'Accueil'], ['lit', 'Lits de mon unité', ACCUEIL], ['patients', 'Patients'], ['equipe', 'Équipe']],
   administrateur: [['accueil', 'Accueil'], ['equipe', 'Personnel', ACCUEIL], ['lit', 'Unités et lits'], ['reglages', 'Référentiels', '/referentiels']],
   patient: [['accueil', 'Accueil', ACCUEIL], ['calendrier', 'Mes rendez-vous'], ['personne', 'Mon profil', '/mon-profil']],

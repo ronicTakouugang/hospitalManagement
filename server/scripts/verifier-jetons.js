@@ -23,6 +23,9 @@ const fichiers = [
   join(racine, 'pages', 'Referentiels.jsx'),
   join(racine, 'composants', 'ListeServeur.jsx'),
   join(racine, 'composants', 'PanneauLateral.jsx'),
+  join(racine, 'composants', 'GrilleTemporelle.jsx'),
+  join(racine, 'composants', 'DetailRendezVous.jsx'),
+  join(racine, 'pages', 'Agenda.jsx'),
   ...readdirSync(join(racine, 'pages', 'tableaux')).map((f) => join(racine, 'pages', 'tableaux', f)),
 ];
 

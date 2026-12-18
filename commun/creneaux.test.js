@@ -5,7 +5,10 @@ import {
   creneauxLibres,
   decouper,
   disponibilitesDuMois,
+  estJourFerie,
   estJourOuvre,
+  joursDeLaSemaine,
+  lundiDe,
   grilleDuJour,
   versHeure,
   versMinutes,
@@ -117,7 +120,21 @@ test('les créneaux du mois sont calculés à partir d’une seule liste', () =>
   assert.equal(dispo['2026-12-22'].length, 14);
   assert.equal(dispo['2026-12-23'].length, 16);
   // Jours gardant au moins un créneau, dans l'ordre.
-  assert.deepEqual(Object.keys(dispo), ['2026-12-18', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']);
+  // Le 25 décembre (Noël) est férié : aucun créneau.
+  assert.deepEqual(Object.keys(dispo), ['2026-12-18', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']);
+});
+
+test('jour férié : aucun créneau, même sans rendez-vous', () => {
+  assert.equal(estJourFerie('2026-12-25'), true);
+  assert.equal(estJourOuvre('2026-12-25'), false);
+  assert.deepEqual(creneauxLibres({ date: '2026-12-25', rendezVous: [], aujourdhui: AUJOURDHUI, maintenant: 0 }), []);
+});
+
+test('semaine : lundi et cinq jours, à cheval sur deux mois', () => {
+  assert.equal(lundiDe('2026-12-25'), '2026-12-21');
+  assert.equal(lundiDe('2026-12-21'), '2026-12-21');
+  assert.equal(lundiDe('2026-12-27'), '2026-12-21');
+  assert.deepEqual(joursDeLaSemaine('2026-12-28'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
 });
 
 test('matin avant midi, après-midi à partir de midi', () => {

@@ -6,8 +6,9 @@
 // Règles :
 //  - consultations de 9 h à 17 h, un créneau toutes les 30 minutes
 //    (le dernier commence à 16 h 30) ;
-//  - du lundi au vendredi (le schéma ne décrit pas les jours de consultation :
-//    voir database/requetes_rendez_vous.sql, « manques du schéma ») ;
+//  - du lundi au vendredi, hors jours fériés (le schéma ne décrit ni les jours
+//    de consultation ni les fériés : voir database/requetes_rendez_vous.sql,
+//    « manques du schéma ») ;
 //  - un créneau est pris s'il chevauche un rendez-vous non annulé de ce
 //    médecin, en tenant compte de sa durée : 45 minutes bloquent deux créneaux ;
 //  - un rendez-vous annulé libère son temps, SAUF son heure de début exacte :
@@ -41,11 +42,66 @@ export function grilleDuJour() {
   return grille;
 }
 
-/** Lundi à vendredi. Calcul en UTC : la date ne glisse pas selon le fuseau. */
-export function estJourOuvre(date) {
+/**
+ * Jours fériés en France métropolitaine. Constante dans le code : le schéma
+ * n'a pas de table pour eux. Pâques, l'Ascension et la Pentecôte changent
+ * chaque année : la liste est à prolonger avant 2028.
+ */
+export const JOURS_FERIES = {
+  '2026-01-01': "Jour de l'an",
+  '2026-04-06': 'Lundi de Pâques',
+  '2026-05-01': 'Fête du Travail',
+  '2026-05-08': 'Victoire 1945',
+  '2026-05-14': 'Ascension',
+  '2026-05-25': 'Lundi de Pentecôte',
+  '2026-07-14': 'Fête nationale',
+  '2026-08-15': 'Assomption',
+  '2026-11-01': 'Toussaint',
+  '2026-11-11': 'Armistice 1918',
+  '2026-12-25': 'Noël',
+  '2027-01-01': "Jour de l'an",
+  '2027-03-29': 'Lundi de Pâques',
+  '2027-05-01': 'Fête du Travail',
+  '2027-05-06': 'Ascension',
+  '2027-05-08': 'Victoire 1945',
+  '2027-05-17': 'Lundi de Pentecôte',
+  '2027-07-14': 'Fête nationale',
+  '2027-08-15': 'Assomption',
+  '2027-11-01': 'Toussaint',
+  '2027-11-11': 'Armistice 1918',
+  '2027-12-25': 'Noël',
+};
+
+export function estJourFerie(date) {
+  return Object.hasOwn(JOURS_FERIES, date);
+}
+
+/** Jour de la semaine, 0 = dimanche. En UTC : la date ne glisse pas selon le fuseau. */
+function jourSemaine(date) {
   const [a, m, j] = date.split('-').map(Number);
-  const jour = new Date(Date.UTC(a, m - 1, j)).getUTCDay();
-  return jour >= 1 && jour <= 5;
+  return new Date(Date.UTC(a, m - 1, j)).getUTCDay();
+}
+
+/** Lundi à vendredi, hors jours fériés. */
+export function estJourOuvre(date) {
+  const jour = jourSemaine(date);
+  return jour >= 1 && jour <= 5 && !estJourFerie(date);
+}
+
+/** « AAAA-MM-JJ » décalé de n jours (calcul en UTC). */
+export function decaler(date, n) {
+  const [a, m, j] = date.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, j + n)).toISOString().slice(0, 10);
+}
+
+/** Lundi de la semaine qui contient cette date. */
+export function lundiDe(date) {
+  return decaler(date, -((jourSemaine(date) + 6) % 7));
+}
+
+/** Les cinq jours affichés d'une semaine (lundi à vendredi, fériés compris). */
+export function joursDeLaSemaine(lundi) {
+  return [0, 1, 2, 3, 4].map((i) => decaler(lundi, i));
 }
 
 /**

@@ -406,10 +406,7 @@
      --l (largeur), --v (valeur 0-1) viennent des données.
      ------------------------------------------------------------------ */
   .pos-heure { top: calc(var(--h) * var(--size-heure)); }
-  .pos-heure-agenda { top: calc(var(--h) * var(--size-heure-agenda)); }
   .haut-heures { height: calc(var(--n) * var(--size-heure) + var(--space-16)); }
-  .haut-heures-agenda { height: calc(var(--n) * var(--size-heure-agenda) + var(--space-5)); }
-  .haut-duree-agenda { height: max(var(--size-controle), calc(var(--d) * var(--size-heure-agenda) - var(--space-1))); }
   .haut-frise { height: calc(var(--n) * var(--size-ligne-frise) + var(--space-6)); }
   .pos-frise { top: calc(var(--i) * var(--size-ligne-frise) + var(--space-4)); left: min(var(--x), calc(100% - var(--size-evenement-max))); }
   .pos-frise-court { top: calc(var(--i) * var(--size-ligne-frise) + var(--space-4)); left: min(var(--x), calc(100% - var(--size-avatar-xl) - var(--space-16))); }
@@ -417,7 +414,6 @@
   .pos-xy { left: var(--x); top: var(--y); }
   .largeur-part { width: var(--l); }
   .hauteur-part { height: var(--l); }
-  .grille-agenda { grid-template-columns: var(--size-axe-heures) repeat(var(--n), minmax(0, 1fr)); }
   .grille-tableau-bord { grid-template-columns: var(--size-colonne) var(--size-colonne) minmax(0, 1fr); }
   .grille-patient { grid-template-columns: minmax(0, 1fr) var(--size-colonne-patient); }
   /* Dossier patient : trois rangées, proportions de la maquette */
@@ -442,6 +438,117 @@
     border: 1px dashed var(--line-strong);
   }
   .btn-pointille:hover:not(:disabled) { background: var(--surface-sunken); }
+  /* ------------------------------------------------------------------
+     Grille temporelle (agenda jour et semaine). Tout est en pourcentage
+     de la colonne : --debut (0-1) et --duree (0-1) viennent des données ;
+     --voie / --voies partagent la largeur entre rendez-vous qui se
+     chevauchent. Une ligne par heure, hauteur constante.
+     ------------------------------------------------------------------ */
+  .grille-temporelle { display: grid; grid-template-columns: var(--size-axe-heures) repeat(var(--n), minmax(0, 1fr)); }
+  .corps-agenda,
+  .colonne-agenda { position: relative; height: calc(var(--heures) * var(--size-heure-agenda)); }
+  .colonne-agenda {
+    border: 1px solid var(--line);
+    border-left-width: 0;
+    background: var(--surface);
+  }
+  .corps-agenda + .colonne-agenda { border-left-width: 1px; border-radius: var(--r-carte) 0 0 var(--r-carte); }
+  .colonne-agenda:last-child { border-radius: 0 var(--r-carte) var(--r-carte) 0; }
+  .corps-agenda + .colonne-agenda:last-child { border-radius: var(--r-carte); }
+  .colonne-agenda[data-interactive] { cursor: pointer; }
+  .colonne-agenda[data-ferie] { background: var(--surface-sunken); }
+  .heure-agenda {
+    position: absolute;
+    top: calc(var(--debut) * 100%);
+    right: var(--space-3);
+    transform: translateY(-50%);
+    font-size: var(--fs-13);
+    line-height: var(--lh-13);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .heure-agenda:first-child { transform: none; }
+  .trait-heure { position: absolute; inset-inline: 0; top: calc(var(--debut) * 100%); height: 1px; background: var(--line); pointer-events: none; }
+  .ligne-maintenant { position: absolute; inset-inline: 0; top: calc(var(--debut) * 100%); height: var(--size-trait); background: var(--accent); pointer-events: none; z-index: 2; }
+  .survol-creneau {
+    position: absolute;
+    inset-inline: var(--space-1);
+    top: calc(var(--debut) * 100%);
+    height: calc(var(--duree) * 100%);
+    display: flex;
+    align-items: center;
+    padding-inline: var(--space-2);
+    border-radius: var(--r-champ);
+    background: var(--accent-tint);
+    color: var(--accent-deep);
+    font-size: var(--fs-12);
+    line-height: var(--lh-12);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  /* Bloc de rendez-vous : fond teinté selon statut_rdv (sans barre
+     latérale) ; le survol ne change que le fond. */
+  .bloc-rdv {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--debut) * 100%);
+    height: calc(var(--duree) * 100%);
+    left: calc(var(--voie) / var(--voies) * 100%);
+    width: calc(100% / var(--voies));
+    padding: 0 var(--space-2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    text-align: left;
+    border: var(--size-trait) solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--r-champ);
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .bloc-rdv[data-statut='planifié'] { background-color: var(--statut-info-fond); }
+  .bloc-rdv[data-statut='planifié']:hover { background-color: color-mix(in oklch, var(--statut-info-fond), var(--statut-info-texte) 10%); }
+  .bloc-rdv[data-statut='honoré'] { background-color: var(--statut-succes-fond); }
+  .bloc-rdv[data-statut='honoré']:hover { background-color: color-mix(in oklch, var(--statut-succes-fond), var(--statut-succes-texte) 10%); }
+  .bloc-rdv[data-statut='encours'] { background-color: var(--accent-tint-strong); }
+  .bloc-rdv[data-statut='encours']:hover { background-color: color-mix(in oklch, var(--accent-tint-strong), var(--accent) 12%); }
+  .bloc-rdv[data-statut='annulé'] { background-color: var(--surface); border: 1px dashed var(--line-strong); }
+  .bloc-rdv[data-statut='annulé']:hover { background-color: var(--surface-hover); }
+  /* Rendez-vous ouvert dans le panneau de détail */
+  .bloc-rdv[data-choisi],
+  .bloc-rdv[data-choisi]:hover { background-color: var(--accent-tint); box-shadow: inset 0 0 0 var(--size-trait) var(--accent); }
+  .point-statut { width: var(--size-point); height: var(--size-point); border-radius: var(--r-pastille); }
+  .point-statut[data-statut='planifié'] { background: var(--statut-info-texte); }
+  .point-statut[data-statut='honoré'] { background: var(--statut-succes-texte); }
+  .point-statut[data-statut='encours'] { background: var(--accent); }
+  .point-statut[data-statut='annulé'] { background: var(--line-strong); }
+  /* Choix du médecin : pastille avec monogramme, liste native */
+  .selecteur-pilule {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--size-controle);
+    padding-inline: var(--space-2) var(--space-3);
+    border-radius: var(--r-pastille);
+    background: var(--surface-sunken);
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .selecteur-pilule:hover { background: var(--surface-pressed); }
+  .selecteur-pilule:has(select:focus-visible) { outline: var(--size-trait) solid var(--accent-ring); outline-offset: var(--size-trait); }
+  .selecteur-pilule select {
+    appearance: none;
+    background: transparent;
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .selecteur-pilule select:focus-visible { outline: none; }
+  /* Page agenda : la grille et la colonne de détail */
+  .grille-agenda-page { grid-template-columns: minmax(0, 1fr) var(--size-colonne); }
+
   /* Référentiels : listes, tableau, panneau d'édition (ouvert ou non) */
   .grille-referentiels { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr); }
   .grille-referentiels[data-panneau='true'] { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr) var(--size-colonne); }

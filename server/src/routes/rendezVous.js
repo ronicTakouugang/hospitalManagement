@@ -25,7 +25,7 @@ const MOTIF_MAX = 255;
 const CRENEAU_PRIS = "Ce créneau vient d'être pris. Les créneaux libres du jour ont été mis à jour : choisissez-en un autre.";
 
 /** Minutes écoulées depuis minuit, heure de Paris. */
-function maintenant() {
+export function maintenant() {
   const p = new Intl.DateTimeFormat('fr-FR', { timeZone: FUSEAU, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
   return Number(p.find((x) => x.type === 'hour').value) * 60 + Number(p.find((x) => x.type === 'minute').value);
 }
