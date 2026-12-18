@@ -10,6 +10,7 @@ import Ordonnance from './pages/Ordonnance.jsx';
 import Inscription from './pages/Inscription.jsx';
 import PriseRendezVous from './pages/PriseRendezVous.jsx';
 import RedactionOrdonnance from './pages/RedactionOrdonnance.jsx';
+import Referentiels from './pages/Referentiels.jsx';
 
 const SOIGNANTS = ['médecin', 'infirmier', 'secrétaire médicale', "responsable d'unité"];
 const SECRETAIRE = ['secrétaire médicale'];
@@ -85,6 +86,14 @@ export default function App() {
           element={
             <RouteProtegee roles={['patient', ...SECRETAIRE]}>
               <PriseRendezVous />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/referentiels/:liste?"
+          element={
+            <RouteProtegee roles={['administrateur']}>
+              <Referentiels />
             </RouteProtegee>
           }
         />

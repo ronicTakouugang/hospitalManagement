@@ -14,6 +14,8 @@ export async function chargerSchemaEtJeuEssai({ vider = false } = {}) {
   try {
     const schema = await fs.readFile(path.join(DOSSIER_SQL, 'schema_postgres.sql'), 'utf8');
     const jeu = await fs.readFile(path.join(DOSSIER_SQL, 'jeu_essai.sql'), 'utf8');
+    // Évolution validée à part du livrable : état actif des référentiels.
+    const migration = await fs.readFile(path.join(DOSSIER_SQL, 'migration_referentiels.sql'), 'utf8');
 
     await client.query('BEGIN');
     if (vider) {
@@ -22,6 +24,7 @@ export async function chargerSchemaEtJeuEssai({ vider = false } = {}) {
     }
     await client.query(schema);
     await client.query(jeu);
+    await client.query(migration);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});

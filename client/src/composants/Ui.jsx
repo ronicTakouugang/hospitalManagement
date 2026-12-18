@@ -32,6 +32,8 @@ const TRACES = {
   coche: 'M5 12.5l4.5 4.5L19 7',
   droite: 'M9 6l6 6-6 6',
   croix: 'M7 7l10 10M17 7 7 17',
+  bas: 'M7 10l5 5 5-5',
+  haut: 'M7 14l5-5 5 5',
 };
 
 const TAILLE_ICONE = { sm: 'size-icone-sm', md: 'size-icone-md', lg: 'size-icone-lg' };
@@ -244,16 +246,16 @@ export function Champ({ libelle, requis = false, erreur, aide, as: Balise = 'inp
   );
 }
 
-export function Recherche({ valeur, onChange, className = '' }) {
+export function Recherche({ valeur, onChange, libelle = 'Rechercher', className = '' }) {
   return (
     <label className={`champ champ-recherche flex items-center gap-2 text-muted ${className}`}>
       <Icone nom="loupe" taille="sm" />
-      <span className="sr-only">Rechercher</span>
+      <span className="sr-only">{libelle}</span>
       <input
         type="search"
         value={valeur}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Rechercher"
+        placeholder={libelle}
         className="w-full bg-transparent text-14 text-ink placeholder:text-muted"
       />
     </label>

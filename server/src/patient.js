@@ -108,7 +108,16 @@ export async function validerFiche(corps, { identite = true, emailObligatoire = 
   if (v.contactUrgence && v.telephoneUrgence === '') erreurs.telephoneUrgence = 'Indiquez le numéro de cette personne.';
   if (!v.contactUrgence && v.telephoneUrgence) erreurs.contactUrgence = 'Indiquez le nom de cette personne.';
 
-  const ville = v.codeInsee && (await premiereLigne('SELECT 1 FROM VILLE WHERE code_insee = $1', [v.codeInsee]));
+  // Une commune désactivée n'est plus proposée, mais un patient qui y habite
+  // déjà garde son adresse quand on modifie le reste de sa fiche.
+  const ville =
+    v.codeInsee &&
+    (await premiereLigne(
+      `SELECT 1 FROM VILLE v
+        WHERE v.code_insee = $1
+          AND (v.actif_ville OR EXISTS (SELECT 1 FROM PATIENT p WHERE p.num_dossier = $2 AND p.code_insee = v.code_insee))`,
+      [v.codeInsee, dossier],
+    ));
   if (!ville) erreurs.codeInsee = 'Choisissez la commune dans la liste.';
 
   return { valeurs: v, erreurs };

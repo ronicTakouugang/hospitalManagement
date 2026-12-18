@@ -13,6 +13,7 @@ export const ECRANS = [
   { motif: '/patients/:dossier', titre: 'Dossier patient', retour: () => '/tableau-de-bord' },
   { motif: '/ordonnances/:numero', titre: 'Ordonnance', retour: () => '/tableau-de-bord' },
   { motif: '/rendez-vous/nouveau', titre: 'Prendre un rendez-vous', retour: () => '/tableau-de-bord' },
+  { motif: '/referentiels/:liste?', titre: 'Référentiels' },
   { motif: '/inscription', titre: 'Créer mon espace patient', retour: () => '/', outils: false },
 ];
 

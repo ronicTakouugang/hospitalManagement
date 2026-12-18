@@ -234,6 +234,69 @@
   }
   .ligne-tableau:hover { background: var(--surface-sunken); }
 
+  /* Tableau paginé : la ligne ouverte dans le panneau reste surlignée ;
+     pendant un rechargement, l'ancienne page s'estompe sans disparaître. */
+  .ligne-referentiel { cursor: pointer; }
+  .ligne-referentiel[data-courante] .cellule-principale { font-weight: 600; }
+  /* Formulaire d'un panneau latéral : champs de 40px, comme les lignes */
+  .formulaire-compact .champ { height: var(--size-controle); font-size: var(--fs-14); line-height: var(--lh-14); }
+  /* Entrée de la navigation des listes : la courante a un fond creusé */
+  .entree-liste {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--r-champ);
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+    color: var(--ink);
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .entree-liste:hover { background: var(--surface-hover); }
+  .entree-liste[aria-current='page'] { background: var(--surface-sunken); font-weight: 600; }
+  .ligne-referentiel[data-courante] { background: var(--accent-tint); box-shadow: none; }
+  .ligne-referentiel[data-courante] + .ligne-referentiel { box-shadow: none; }
+  .corps-liste { transition: opacity var(--duree-survol) var(--courbe-entree); }
+  .corps-liste[data-charge] { opacity: 0.6; }
+
+  /* En-tête de colonne triable : le survol ne change que le fond */
+  .tri-colonne {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline: calc(var(--space-2) * -1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--r-champ);
+    color: var(--muted);
+    transition: background-color var(--duree-survol) var(--courbe-entree);
+  }
+  .tri-colonne:hover { background: var(--surface-hover); }
+  .tri-colonne[data-actif] { color: var(--ink); font-weight: 600; }
+
+  /* Bouton de pagination ; la page courante en accent profond */
+  .page-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-controle-sm);
+    height: var(--size-controle-sm);
+    padding-inline: var(--space-2);
+    border-radius: var(--r-champ);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--fs-14);
+    line-height: var(--lh-14);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+    background: var(--surface);
+    transition:
+      background-color var(--duree-survol) var(--courbe-entree),
+      transform var(--duree-appui) var(--courbe-entree);
+  }
+  .page-bouton:hover:not(:disabled):not([aria-current]) { background: var(--surface-hover); }
+  .page-bouton:active:not(:disabled) { transform: scale(0.96); }
+  .page-bouton:disabled { opacity: 0.45; cursor: not-allowed; }
+  .page-bouton[aria-current='page'] { background: var(--accent-deep); color: var(--on-accent); box-shadow: none; font-weight: 600; cursor: default; }
+
   /* ------------------------------------------------------------------
      Champ de formulaire
      ------------------------------------------------------------------ */
@@ -251,6 +314,8 @@
   }
   .champ:hover:not(:disabled) { background: var(--surface-sunken); }
   .champ:disabled { opacity: 0.45; cursor: not-allowed; }
+  /* Lecture seule (code attribué) : fond creusé, pas de focus de saisie */
+  .champ[readonly] { background: var(--surface-sunken); color: var(--ink-soft); box-shadow: none; }
   .champ::placeholder { color: var(--muted); }
   .champ[data-vide='true'] { color: var(--muted); }
   /* Champ compact : lignes d'un tableau de saisie (ordonnance) */
@@ -377,6 +442,9 @@
     border: 1px dashed var(--line-strong);
   }
   .btn-pointille:hover:not(:disabled) { background: var(--surface-sunken); }
+  /* Référentiels : listes, tableau, panneau d'édition (ouvert ou non) */
+  .grille-referentiels { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr); }
+  .grille-referentiels[data-panneau='true'] { grid-template-columns: var(--size-nav-liste) minmax(0, 1fr) var(--size-colonne); }
   /* Prise de rendez-vous : parcours et récapitulatif ; étape 3 en deux colonnes */
   .grille-rdv { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); }
   .grille-etape-creneau { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

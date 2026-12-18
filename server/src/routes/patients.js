@@ -33,9 +33,10 @@ routeur.get('/villes', async (req, res, next) => {
     const lignes = await requete(
       `SELECT code_insee AS code, nom_ville AS nom, code_postal AS "codePostal"
          FROM VILLE
-        WHERE translate(lower(nom_ville), ${ACCENTS[0]}, ${ACCENTS[1]})
-              LIKE translate(lower($1), ${ACCENTS[0]}, ${ACCENTS[1]}) || '%'
-           OR code_postal LIKE $1 || '%'
+        WHERE actif_ville  -- une commune désactivée n'est plus proposée
+          AND (translate(lower(nom_ville), ${ACCENTS[0]}, ${ACCENTS[1]})
+                 LIKE translate(lower($1), ${ACCENTS[0]}, ${ACCENTS[1]}) || '%'
+               OR code_postal LIKE $1 || '%')
         ORDER BY nom_ville, code_postal
         LIMIT 8`,
       [motif(q)],

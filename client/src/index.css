@@ -76,6 +76,8 @@
   --spacing-colonne: var(--size-colonne);
   --spacing-colonne-patient: var(--size-colonne-patient);
   --spacing-feuille: var(--size-feuille);
+  --spacing-nav-liste: var(--size-nav-liste);
+  --spacing-ligne-tableau: var(--size-ligne-tableau);
   --container-feuille: var(--size-feuille);
   --spacing-champ-min: var(--size-champ-min);
   --spacing-icone-sm: var(--size-icone-sm);

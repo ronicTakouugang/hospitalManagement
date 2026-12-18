@@ -56,6 +56,7 @@ routeur.get('/rendez-vous/specialites', exigerRole(...PRISE), async (req, res, n
          JOIN FONCTION f  ON f.code_fonction = p.code_fonction
         WHERE f.libelle_fonction = 'médecin'
           AND p.compte_actif
+          AND s.actif_specialite  -- spécialité désactivée : plus proposée
         GROUP BY s.code_specialite, s.libelle_specialite
         ORDER BY s.libelle_specialite`,
     );

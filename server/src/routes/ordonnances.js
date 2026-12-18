@@ -82,9 +82,10 @@ routeur.get('/medicaments', exigerRole(MEDECIN), async (req, res, next) => {
       `SELECT code_medicament AS code, denomination_medicament AS denomination,
               dosage_unitaire AS dosage, forme_galenique AS forme
          FROM MEDICAMENT
-        WHERE translate(lower(denomination_medicament || ' ' || dosage_unitaire), ${ACCENTS[0]}, ${ACCENTS[1]})
-              LIKE '%' || translate(lower($1), ${ACCENTS[0]}, ${ACCENTS[1]}) || '%'
-           OR lower(code_medicament) LIKE lower($1) || '%'
+        WHERE actif_medicament  -- un médicament désactivé n'est plus proposé
+          AND (translate(lower(denomination_medicament || ' ' || dosage_unitaire), ${ACCENTS[0]}, ${ACCENTS[1]})
+                 LIKE '%' || translate(lower($1), ${ACCENTS[0]}, ${ACCENTS[1]}) || '%'
+               OR lower(code_medicament) LIKE lower($1) || '%')
         ORDER BY denomination_medicament, dosage_unitaire
         LIMIT 8`,
       [q.replace(/[\\%_]/g, (c) => `\\${c}`)],

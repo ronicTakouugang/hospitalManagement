@@ -112,6 +112,18 @@ export async function enregistrerOrdonnance({ matricule, dossier, contexte, lign
     );
     const numero = rows[0].numero;
 
+    // Un médicament désactivé dans le référentiel n'est plus prescriptible
+    // (il reste lisible sur les ordonnances passées).
+    const { rows: retires } = await client.query(
+      `SELECT denomination_medicament || ' ' || dosage_unitaire AS libelle
+         FROM MEDICAMENT
+        WHERE code_medicament = ANY($1::varchar[]) AND NOT actif_medicament`,
+      [lignes.map((l) => l.medicament)],
+    );
+    if (retires.length) {
+      throw new RefusOrdonnance(400, `${retires[0].libelle} n'est plus proposé à la prescription. Rien n'a été enregistré.`);
+    }
+
     // Une requête par ligne : la première qui échoue annule tout.
     for (const l of lignes) {
       await client.query(

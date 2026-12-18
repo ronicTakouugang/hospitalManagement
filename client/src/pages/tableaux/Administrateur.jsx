@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Bouton,
   BoutonIcone,
@@ -45,6 +45,7 @@ const COLONNES_COMPTES = [
 ];
 
 export default function Administrateur({ d, agir, bientot }) {
+  const naviguer = useNavigate();
   const [texte, setTexte] = useState('');
   // Par défaut : le responsable de la première unité de la liste.
   const [selection, setSelection] = useState(
@@ -215,15 +216,15 @@ export default function Administrateur({ d, agir, bientot }) {
         <Panneau className="px-6 pb-3 pt-5">
           <TitrePanneau className="mb-2">Référentiels</TitrePanneau>
           {[
-            ['Fonctions', d.referentiels.fonctions],
-            ['Spécialités', d.referentiels.specialites],
-            ['Médicaments', d.referentiels.medicaments],
-            ['Villes', d.referentiels.villes],
-          ].map(([libelle, n]) => (
+            ['Fonctions', d.referentiels.fonctions, 'fonctions'],
+            ['Spécialités', d.referentiels.specialites, 'specialites'],
+            ['Médicaments', d.referentiels.medicaments, 'medicaments'],
+            ['Villes', d.referentiels.villes, 'villes'],
+          ].map(([libelle, n, id]) => (
             <button
               key={libelle}
               type="button"
-              onClick={() => bientot(`Référentiel ${libelle.toLowerCase()}`)}
+              onClick={() => naviguer(`/referentiels/${id}`)}
               className="ui-interactif ligne-tableau -mx-2 flex w-full items-center gap-3 rounded-champ px-2 py-3 text-left text-14"
             >
               <span className="flex-1 text-ink">{libelle}</span>

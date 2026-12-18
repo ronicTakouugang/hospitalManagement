@@ -129,6 +129,8 @@
   --size-rail: 88px;
   --size-colonne: 300px;
   --size-colonne-patient: 304px;
+  --size-nav-liste: 224px;     /* colonne des listes de référence */
+  --size-ligne-tableau: 52px;  /* hauteur d'une ligne de tableau paginé */
   --size-feuille: 210mm;       /* largeur d'une feuille A4 (ordonnance) */
   --size-champ-min: 200px;     /* largeur minimale d'un champ de formulaire */
   --size-icone-sm: 16px;
