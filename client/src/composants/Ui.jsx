@@ -1,7 +1,8 @@
 // Primitives des tableaux de bord. Toutes les valeurs viennent des jetons
 // (tokens.css) ; les états interactifs sont définis dans etats.css.
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { apparitionListe, transitionDisposition } from '../outils/mouvement.js';
+import { apparitionListe, jetons, transitionDisposition } from '../outils/mouvement.js';
 
 // ---------------------------------------------------------------------
 // Icônes : trait 1,5, tailles 16 / 18 / 20
@@ -26,6 +27,9 @@ const TRACES = {
     'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
   gauche: 'M15 6l-6 6 6 6',
+  cloche: 'M6 16v-5a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 21h4',
+  imprimante: 'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z',
+  coche: 'M5 12.5l4.5 4.5L19 7',
   droite: 'M9 6l6 6-6 6',
 };
 
@@ -206,10 +210,14 @@ export function PucesFiltre({ valeurs, valeur, onChange, libelle, className = ''
 // ---------------------------------------------------------------------
 // Champs de formulaire
 // ---------------------------------------------------------------------
-export function Champ({ libelle, requis = false, as: Balise = 'input', className = '', children, ...reste }) {
+/** Champ de formulaire. `erreur` s'affiche sous le champ et le marque
+ *  invalide ; `aide` est une indication permanente. */
+export function Champ({ libelle, requis = false, erreur, aide, as: Balise = 'input', className = '', children, ...reste }) {
+  const id = useId();
+  const decrit = [erreur && `${id}-erreur`, aide && `${id}-aide`].filter(Boolean).join(' ') || undefined;
   return (
-    <label className={`flex flex-col gap-2 ${className}`}>
-      <span className="text-14 font-medium text-ink">
+    <div className={`flex flex-col gap-2 ${className}`}>
+      <label htmlFor={id} className="text-14 font-medium text-ink">
         {libelle}
         {requis && (
           <span className="text-accent" aria-hidden="true">
@@ -217,11 +225,21 @@ export function Champ({ libelle, requis = false, as: Balise = 'input', className
             *
           </span>
         )}
-      </span>
-      <Balise required={requis} className="champ" {...reste}>
+      </label>
+      <Balise id={id} required={requis} aria-invalid={erreur ? 'true' : undefined} aria-describedby={decrit} className="champ" {...reste}>
         {children}
       </Balise>
-    </label>
+      {aide && !erreur && (
+        <p id={`${id}-aide`} className="text-13 text-muted">
+          {aide}
+        </p>
+      )}
+      {erreur && (
+        <p id={`${id}-erreur`} className="text-13 font-medium text-danger">
+          {erreur}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -535,4 +553,313 @@ export function Vide({ texte, action, libelleAction, className = '' }) {
 
 export function Squelette({ className = '' }) {
   return <span className={`squelette block ${className}`} aria-hidden="true" />;
+}
+
+// ---------------------------------------------------------------------
+// Pastille étiquetée : libellé gris, valeur foncée (dossier, aperçu)
+// ---------------------------------------------------------------------
+/** ton : « neutre », « urgence » (teinte distincte du contact d'urgence)
+ *  ou « vide » (valeur encore à saisir, bordure pointillée). */
+export function PastilleEtiquetee({ libelle, valeur, ton = 'neutre', className = '' }) {
+  if (ton === 'vide') {
+    return (
+      <span className={`inline-flex items-center rounded-pastille border border-dashed border-line-strong px-4 py-2 text-14 text-muted ${className}`}>
+        {libelle}
+      </span>
+    );
+  }
+  const urgence = ton === 'urgence';
+  return (
+    <span
+      className={`inline-flex items-baseline gap-2 rounded-pastille px-4 py-2 text-14 ${urgence ? 'bg-danger-fond' : 'bg-sunken'} ${className}`}
+    >
+      <span className={urgence ? 'text-danger' : 'text-muted'}>{libelle}</span>
+      <span className="font-medium text-ink">{valeur}</span>
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------
+// Barre de progression : le remplissage glisse (transform seulement)
+// ---------------------------------------------------------------------
+export function BarreProgression({ valeur, libelle, texte, fine = false, className = '' }) {
+  const reduit = useReducedMotion();
+  const v = Math.max(0, Math.min(1, Number.isFinite(valeur) ? valeur : 0));
+  const j = jetons();
+  return (
+    <div
+      role="progressbar"
+      aria-label={libelle}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(v * 100)}
+      aria-valuetext={texte}
+      className={`overflow-hidden rounded-pastille bg-line ${fine ? 'h-point-sm' : 'h-barre'} ${className}`}
+    >
+      <motion.span
+        className="block h-full w-full rounded-pastille bg-accent"
+        initial={reduit ? false : { x: '-100%' }}
+        animate={{ x: `${(v - 1) * 100}%` }}
+        transition={reduit ? { duration: 0 } : { duration: j.panneau, ease: j.entree }}
+      />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------
+// Autocomplétion (combobox ARIA) : commune, recherche de l'en-tête
+// ---------------------------------------------------------------------
+const DELAI_SAISIE = 250;
+const SAISIE_MIN = 2;
+
+/**
+ * Champ à suggestions. La requête part après 250 ms sans frappe, dès deux
+ * caractères. Clavier : flèches, Entrée, Échap. Tant qu'aucun élément n'a
+ * été choisi dans la liste, `selection` vaut null (le champ compte comme vide).
+ *  - variante « champ » : champ de formulaire, le texte choisi reste affiché ;
+ *  - variante « recherche » : champ de recherche, il se vide après le choix.
+ *  - `extra` : { libelle, onChoix } ajoute une action en fin de liste ;
+ */
+export function Autocompletion({
+  libelle,
+  libelleVisible = true,
+  requis = false,
+  aide,
+  erreur,
+  placeholder,
+  chercher,
+  cle,
+  rendu,
+  texteDe,
+  selection = null,
+  onChoix,
+  extra,
+  messageVide = 'Aucun résultat.',
+  variante = 'champ',
+  className = '',
+}) {
+  const id = useId();
+  const reduit = useReducedMotion();
+  const [texte, setTexte] = useState(() => (selection ? texteDe(selection) : ''));
+  const [elements, setElements] = useState([]);
+  const [ouvert, setOuvert] = useState(false);
+  const [actif, setActif] = useState(-1);
+  const [annonce, setAnnonce] = useState('');
+  const minuteur = useRef(null);
+  const numero = useRef(0);
+  const cleSelection = selection ? cle(selection) : null;
+
+  // Sélection changée de l'extérieur (formulaire rechargé ou réinitialisé).
+  useEffect(() => {
+    if (variante === 'champ') setTexte(selection ? texteDe(selection) : '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cleSelection]);
+
+  useEffect(() => () => clearTimeout(minuteur.current), []);
+
+  const options = extra ? [...elements, extra] : elements;
+  const idOption = (i) => `${id}-option-${i}`;
+
+  function fermer() {
+    setOuvert(false);
+    setActif(-1);
+  }
+
+  function saisir(valeur) {
+    setTexte(valeur);
+    if (selection) onChoix(null);
+    clearTimeout(minuteur.current);
+    numero.current += 1;
+    const q = valeur.trim();
+    if (q.length < SAISIE_MIN) {
+      setElements([]);
+      fermer();
+      setAnnonce('');
+      return;
+    }
+    const n = numero.current;
+    minuteur.current = setTimeout(async () => {
+      let resultats = [];
+      try {
+        resultats = await chercher(q);
+      } catch {
+        resultats = [];
+      }
+      if (n !== numero.current) return; // réponse périmée
+      setElements(resultats);
+      setOuvert(true);
+      setActif(resultats.length ? 0 : -1);
+      setAnnonce(resultats.length ? `${resultats.length} suggestion${resultats.length > 1 ? 's' : ''}.` : messageVide);
+    }, DELAI_SAISIE);
+  }
+
+  function choisir(i) {
+    if (extra && i === elements.length) {
+      fermer();
+      extra.onChoix(texte.trim());
+      return;
+    }
+    const e = elements[i];
+    if (!e) return;
+    numero.current += 1;
+    setTexte(variante === 'champ' ? texteDe(e) : '');
+    fermer();
+    setAnnonce(`${texteDe(e)} choisi.`);
+    onChoix(e);
+  }
+
+  function touche(e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!options.length) return;
+      e.preventDefault();
+      setOuvert(true);
+      const pas = e.key === 'ArrowDown' ? 1 : -1;
+      setActif((a) => (a + pas + options.length) % options.length);
+    } else if (e.key === 'Enter') {
+      if (ouvert && actif >= 0) {
+        e.preventDefault();
+        choisir(actif);
+      }
+    } else if (e.key === 'Escape') {
+      if (ouvert) {
+        e.preventDefault();
+        fermer();
+      } else if (variante === 'recherche' && texte) {
+        e.preventDefault();
+        saisir('');
+      }
+    }
+  }
+
+  const champ = (
+    <input
+      id={id}
+      type="text"
+      role="combobox"
+      aria-expanded={ouvert}
+      aria-controls={`${id}-liste`}
+      aria-autocomplete="list"
+      aria-activedescendant={ouvert && actif >= 0 ? idOption(actif) : undefined}
+      aria-required={requis || undefined}
+      aria-invalid={erreur ? 'true' : undefined}
+      aria-describedby={erreur ? `${id}-erreur` : aide ? `${id}-aide` : undefined}
+      aria-label={libelleVisible ? undefined : libelle}
+      autoComplete="off"
+      spellCheck={false}
+      value={texte}
+      placeholder={placeholder}
+      onChange={(e) => saisir(e.target.value)}
+      onKeyDown={touche}
+      onBlur={fermer}
+      onFocus={() => elements.length && texte.trim().length >= SAISIE_MIN && !selection && setOuvert(true)}
+      className={variante === 'champ' ? 'champ pr-12' : 'w-full bg-transparent text-14 text-ink placeholder:text-muted'}
+    />
+  );
+
+  return (
+    <div className={`flex flex-col gap-2 ${className}`}>
+      {libelleVisible && (
+        <label htmlFor={id} className="text-14 font-medium text-ink">
+          {libelle}
+          {requis && (
+            <span className="text-accent" aria-hidden="true">
+              {' '}
+              *
+            </span>
+          )}
+        </label>
+      )}
+      <div className="relative">
+        {variante === 'champ' ? (
+          <>
+            {champ}
+            <Icone nom="loupe" taille="sm" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" />
+          </>
+        ) : (
+          <div className="champ champ-recherche flex items-center gap-2 text-muted">
+            <Icone nom="loupe" taille="sm" />
+            {champ}
+          </div>
+        )}
+        <AnimatePresence>
+          {ouvert && (
+            <motion.ul
+              id={`${id}-liste`}
+              role="listbox"
+              aria-label={libelle}
+              {...apparitionListe(0, reduit)}
+              className="liste-suggestions absolute inset-x-0 top-full z-10 mt-2 overflow-y-auto rounded-carte border border-line bg-surface p-1 shadow-2"
+            >
+              {elements.length === 0 && (
+                <li role="presentation" className="px-3 py-2 text-14 text-muted">
+                  {messageVide}
+                </li>
+              )}
+              {options.map((o, i) => {
+                const estExtra = extra && i === elements.length;
+                return (
+                  <li
+                    key={estExtra ? 'extra' : cle(o)}
+                    id={idOption(i)}
+                    role="option"
+                    aria-selected={i === actif}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onMouseMove={() => i !== actif && setActif(i)}
+                    onClick={() => choisir(i)}
+                    className={`option-suggestion ${estExtra ? 'border-t border-line text-accent' : ''}`}
+                  >
+                    {estExtra ? (
+                      <>
+                        <Icone nom="plus" taille="sm" />
+                        <span className="text-14 font-medium">{extra.libelle}</span>
+                      </>
+                    ) : (
+                      rendu(o)
+                    )}
+                  </li>
+                );
+              })}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {annonce}
+      </p>
+      {aide && !erreur && (
+        <p id={`${id}-aide`} className="text-13 text-muted">
+          {aide}
+        </p>
+      )}
+      {erreur && (
+        <p id={`${id}-erreur`} className="text-13 font-medium text-danger">
+          {erreur}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------
+// Carte document (dernière ordonnance)
+// ---------------------------------------------------------------------
+function IllustrationDocument() {
+  return (
+    <svg viewBox="0 0 88 104" className="w-avatar-xl" aria-hidden="true">
+      <path d="M10 2h48l28 28v64a8 8 0 0 1-8 8H10a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8Z" className="fill-sunken stroke-line-strong" strokeWidth="1.5" />
+      <path d="M58 2v20a8 8 0 0 0 8 8h20" className="fill-surface stroke-line-strong" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M20 56h48M20 68h48M20 80h28" className="stroke-line-strong" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function CarteDocument({ titre, detail, children, className = '' }) {
+  return (
+    <div className={`flex flex-col items-center text-center ${className}`}>
+      <IllustrationDocument />
+      <p className="mt-5 text-16 font-semibold text-ink">{titre}</p>
+      <p className="text-14 text-muted">{detail}</p>
+      {children && <div className="mt-5 grid w-full grid-cols-2 gap-3">{children}</div>}
+    </div>
+  );
 }

@@ -8,7 +8,14 @@ const racine = join(import.meta.dirname, '..', '..', 'client', 'src');
 const fichiers = [
   join(racine, 'composants', 'Ui.jsx'),
   join(racine, 'composants', 'Layout.jsx'),
+  join(racine, 'composants', 'EnTete.jsx'),
+  join(racine, 'composants', 'FeuilleOrdonnance.jsx'),
   join(racine, 'pages', 'TableauDeBord.jsx'),
+  join(racine, 'pages', 'MonProfil.jsx'),
+  join(racine, 'pages', 'DossierPatient.jsx'),
+  join(racine, 'pages', 'FichePatient.jsx'),
+  join(racine, 'pages', 'Inscription.jsx'),
+  join(racine, 'pages', 'Ordonnance.jsx'),
   ...readdirSync(join(racine, 'pages', 'tableaux')).map((f) => join(racine, 'pages', 'tableaux', f)),
 ];
 

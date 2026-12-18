@@ -1,0 +1,60 @@
+/* =====================================================================
+   Ordonnance imprimable : une feuille A4 propre, sans rail ni en-tête
+   d'application, ni messages. Pas de bibliothèque PDF : le navigateur
+   imprime (ou enregistre en PDF) cette page.
+   ===================================================================== */
+
+@layer components {
+  /* À l'écran : aperçu de la feuille, centré, aux proportions A4. */
+  .feuille-ordonnance {
+    width: min(100%, 210mm);
+    min-height: 297mm;
+    margin-inline: auto;
+    padding: var(--space-12);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panneau);
+  }
+}
+
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--surface) !important;
+  }
+  .sans-impression,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  /* Le cadre de l'application disparaît : il ne reste que la feuille. */
+  .app,
+  .app main,
+  .app main > div {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .feuille-ordonnance {
+    width: auto;
+    min-height: calc(297mm - 28mm);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+  }
+  .feuille-ordonnance * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .feuille-ordonnance li {
+    break-inside: avoid;
+  }
+}

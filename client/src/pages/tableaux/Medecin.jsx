@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Bouton,
   BoutonIcone,
@@ -59,7 +60,7 @@ const DEBUT_JOURNEE = 8 * 60;
 // Colonne 1 : mes patients
 // ---------------------------------------------------------------------
 
-function MesPatients({ patients, selection, onSelection, bientot }) {
+function MesPatients({ patients, selection, onSelection }) {
   const [texte, setTexte] = useState('');
   const [seulementHospitalises, setSeulementHospitalises] = useState(false);
   const liste = patients.filter(
@@ -71,9 +72,7 @@ function MesPatients({ patients, selection, onSelection, bientot }) {
   return (
     <Panneau className="pb-3">
       <div className="flex items-center gap-2 px-4 pt-5">
-        <BoutonIcone icone="gauche" libelle="Retour" onClick={() => bientot('Retour')} />
-        <TitrePanneau className="flex-1">Mes patients</TitrePanneau>
-        <BoutonIcone icone="plus" variante="primaire" grand libelle="Nouveau patient" onClick={() => bientot('Nouveau patient')} />
+        <TitrePanneau className="flex-1 pl-2">Mes patients</TitrePanneau>
       </div>
       <div className="mt-4 flex gap-2 px-4">
         <Recherche valeur={texte} onChange={setTexte} className="flex-1" />
@@ -123,7 +122,7 @@ function MesPatients({ patients, selection, onSelection, bientot }) {
 // Colonne 2 : fiche du patient et journée
 // ---------------------------------------------------------------------
 
-function FichePatient({ p, bientot }) {
+function FichePatient({ p, ouvrirDossier }) {
   if (!p) return null;
   const lignes = [
     ['Téléphone', p.telephone, <BoutonIcone key="t" icone="telephone" variante="primaire" grand href={`tel:${p.telephone.replace(/\s/g, '')}`} libelle="Appeler" />],
@@ -131,18 +130,12 @@ function FichePatient({ p, bientot }) {
     [
       'Commune',
       `${p.ville} · ${p.codePostal}`,
-      <BoutonIcone key="d" icone="document" variante="contour" grand libelle="Dossier patient" onClick={() => bientot('Dossier patient')} />,
+      <BoutonIcone key="d" icone="document" variante="contour" grand libelle="Ouvrir le dossier patient" onClick={() => ouvrirDossier(p.dossier)} />,
     ],
   ].filter(Boolean);
 
   return (
-    <Panneau className="relative px-6 pb-5 pt-6">
-      <BoutonIcone
-        icone="crayon"
-        libelle="Modifier la fiche patient"
-        onClick={() => bientot('Modifier la fiche patient')}
-        className="absolute right-4 top-4"
-      />
+    <Panneau className="px-6 pb-5 pt-6">
       <EnTeteFiche prenom={p.prenom} nom={p.nom} detail={`${age(p.dateNaissance)} ans · dossier ${p.dossier}`} />
       <div className="mt-5 space-y-4">
         {lignes.map(([libelle, valeur, bouton]) => (
@@ -313,7 +306,7 @@ function Frise({ jour, estAujourdhui, rendezVous, ids, changerJour }) {
 
 const FILTRES = ['Tous', 'Hospitalisés', 'En consultation', 'En attente de lit'];
 
-function TableauPatients({ patients, onOuvrir, bientot }) {
+function TableauPatients({ patients, onOuvrir, ouvrirDossier }) {
   const [filtre, setFiltre] = useState('Tous');
   const liste = patients.filter((p) => filtre === 'Tous' || statutPatient(p).cle === filtre);
   const colonnes = [
@@ -340,7 +333,7 @@ function TableauPatients({ patients, onOuvrir, bientot }) {
       cache: true,
       rendu: (p) => (
         <span className="flex justify-end gap-1">
-          <BoutonIcone icone="crayon" libelle="Modifier" onClick={() => bientot('Modifier la fiche patient')} />
+          <BoutonIcone icone="document" libelle="Ouvrir le dossier patient" onClick={() => ouvrirDossier(p.dossier)} />
           <BoutonIcone icone="droite" libelle="Afficher la fiche" onClick={() => onOuvrir(p.dossier)} />
         </span>
       ),
@@ -352,7 +345,6 @@ function TableauPatients({ patients, onOuvrir, bientot }) {
       <div className="flex items-center gap-5">
         <TitrePanneau>Patients</TitrePanneau>
         <PucesFiltre valeurs={FILTRES} valeur={filtre} onChange={setFiltre} libelle="Filtrer les patients" className="flex-1" />
-        <BoutonIcone icone="plus" variante="primaire" grand libelle="Nouveau patient" onClick={() => bientot('Nouveau patient')} />
       </div>
       <Tableau
         colonnes={colonnes}
@@ -375,7 +367,9 @@ function TableauPatients({ patients, onOuvrir, bientot }) {
 // Page
 // ---------------------------------------------------------------------
 
-export default function Medecin({ d, bientot, changerJour }) {
+export default function Medecin({ d, changerJour }) {
+  const naviguer = useNavigate();
+  const ouvrirDossier = (dossier) => naviguer(`/patients/${encodeURIComponent(dossier)}`);
   const estAujourdhui = d.jour === d.aujourdhui;
   const ids = useMemo(() => reperes(d.rendezVous, estAujourdhui), [d.rendezVous, estAujourdhui]);
   const parDefaut = d.rendezVous.find((r) => r.id === (ids.enCours ?? ids.suivant))?.dossier ?? d.patients[0]?.dossier;
@@ -389,14 +383,14 @@ export default function Medecin({ d, bientot, changerJour }) {
 
   return (
     <div className="grille-tableau-bord grid items-start gap-5">
-      <MesPatients patients={d.patients} selection={patient?.dossier} onSelection={setSelection} bientot={bientot} />
+      <MesPatients patients={d.patients} selection={patient?.dossier} onSelection={setSelection} />
 
       <div className="space-y-5">
         {patient ? (
-          <FichePatient p={patient} bientot={bientot} />
+          <FichePatient p={patient} ouvrirDossier={ouvrirDossier} />
         ) : (
           <Panneau className="p-6">
-            <Vide texte="Aucun patient suivi pour le moment." action={() => bientot('Nouveau patient')} libelleAction="Ajouter un patient" />
+            <Vide texte="Aucun patient suivi pour le moment : vos patients apparaîtront avec leur premier rendez-vous." />
           </Panneau>
         )}
         <MaJournee jour={d.jour} rendezVous={d.rendezVous} ids={ids} estAujourdhui={estAujourdhui} />
@@ -414,7 +408,7 @@ export default function Medecin({ d, bientot, changerJour }) {
             </Panneau>
           )}
         </div>
-        <TableauPatients patients={d.patients} onOuvrir={ouvrir} bientot={bientot} />
+        <TableauPatients patients={d.patients} onOuvrir={ouvrir} ouvrirDossier={ouvrirDossier} />
       </div>
     </div>
   );

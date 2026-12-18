@@ -3,6 +3,14 @@ import { useSession } from './contexte/Session.jsx';
 import Layout from './composants/Layout.jsx';
 import Connexion from './pages/Connexion.jsx';
 import TableauDeBord from './pages/TableauDeBord.jsx';
+import MonProfil from './pages/MonProfil.jsx';
+import DossierPatient from './pages/DossierPatient.jsx';
+import { ModifierFiche, NouvelleFiche } from './pages/FichePatient.jsx';
+import Ordonnance from './pages/Ordonnance.jsx';
+import Inscription from './pages/Inscription.jsx';
+
+const SOIGNANTS = ['médecin', 'infirmier', 'secrétaire médicale', "responsable d'unité"];
+const SECRETAIRE = ['secrétaire médicale'];
 
 /**
  * Garde côté interface : elle évite d'afficher une page vide, mais la
@@ -21,6 +29,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Connexion />} />
+      <Route path="/inscription" element={<Inscription />} />
       <Route
         element={
           <RouteProtegee>
@@ -29,6 +38,46 @@ export default function App() {
         }
       >
         <Route path="/tableau-de-bord" element={<TableauDeBord />} />
+        <Route
+          path="/mon-profil"
+          element={
+            <RouteProtegee roles={['patient']}>
+              <MonProfil />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/patients/nouveau"
+          element={
+            <RouteProtegee roles={SECRETAIRE}>
+              <NouvelleFiche />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/patients/:dossier/modifier"
+          element={
+            <RouteProtegee roles={SECRETAIRE}>
+              <ModifierFiche />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/patients/:dossier"
+          element={
+            <RouteProtegee roles={SOIGNANTS}>
+              <DossierPatient />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/ordonnances/:numero"
+          element={
+            <RouteProtegee roles={[...SOIGNANTS, 'patient']}>
+              <Ordonnance />
+            </RouteProtegee>
+          }
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Bouton, Cascade, EnTeteFiche, Icone, LigneInfo, Panneau, Pastille, SousTitre, TitrePanneau, Vide, initiales } from '../../composants/Ui.jsx';
 import {
   age,
@@ -12,6 +13,9 @@ import {
   majusculeInitiale,
   maintenantMinutes,
   minutes,
+  minuscule,
+  periode,
+  SORTIES,
 } from '../../outils/format.js';
 
 function quand(r, aujourdhui) {
@@ -19,24 +23,6 @@ function quand(r, aujourdhui) {
   if (r.date === decalerJour(aujourdhui, 1)) return `Demain à ${heureFr(r.heure)}`;
   return `${majusculeInitiale(jourComplet(r.date))} à ${heureFr(r.heure)}`;
 }
-
-function minuscule(t) {
-  return t ? t.charAt(0).toLowerCase() + t.slice(1) : '';
-}
-
-/** « 3 au 5 octobre 2026 » */
-function periode(debut, fin) {
-  const [a1, m1, j1] = debut.split('-');
-  const [a2, m2] = fin.split('-');
-  if (a1 === a2 && m1 === m2) return `${Number(j1)} au ${dateFr(fin)}`;
-  return `${dateFr(debut)} au ${dateFr(fin)}`;
-}
-
-const SORTIES = {
-  domicile: 'sortie à domicile',
-  transfert: 'transfert',
-  'autre établissement': 'sortie vers un autre établissement',
-};
 
 /** Annulation en deux temps : « Annuler », puis confirmation explicite. */
 function BoutonAnnuler({ onConfirmer, sombre = false }) {
@@ -65,6 +51,7 @@ function BoutonAnnuler({ onConfirmer, sombre = false }) {
 }
 
 export default function Patient({ d, agir, bientot }) {
+  const naviguer = useNavigate();
   const p = d.profil;
   // Un rendez-vous du jour dont l'heure est passée n'est plus « à venir ».
   const maintenant = maintenantMinutes();
@@ -99,7 +86,7 @@ export default function Patient({ d, agir, bientot }) {
       quand: dateFr(o.date),
       titre: `Ordonnance · ${o.lignes.length} médicament${o.lignes.length > 1 ? 's' : ''}`,
       detail: o.lignes.map((l) => `${l.denomination} ${l.dosage}`).join(' · '),
-      lien: true,
+      lien: o.prescription,
     })),
     ...d.sejours.map((s) => ({
       cle: `h${s.dateEntree}`,
@@ -118,9 +105,9 @@ export default function Patient({ d, agir, bientot }) {
   const telephoneAide = prochain?.telephoneUnite;
 
   return (
-    <div className="grille-patient grid items-start gap-5 pl-4">
+    <div className="grille-patient grid items-start gap-5">
       <div className="min-w-0 pt-2">
-        <h1 className="text-28 font-semibold text-ink">Bonjour {p.prenom}</h1>
+        <h2 className="text-28 font-semibold text-ink">Bonjour {p.prenom}</h2>
         <SousTitre>{majusculeInitiale(dateFr(d.jour, { avecJour: true }))}</SousTitre>
 
         {/* Prochain rendez-vous */}
@@ -254,7 +241,7 @@ export default function Patient({ d, agir, bientot }) {
                   <p className="text-16 font-semibold text-ink">{x.titre}</p>
                   <p className="text-14 text-ink-soft">{x.detail}</p>
                   {x.lien && (
-                    <Bouton variante="fantome" taille="sm" className="-ml-2 mt-1" onClick={() => bientot("Voir l'ordonnance")}>
+                    <Bouton variante="fantome" taille="sm" className="-ml-2 mt-1" onClick={() => naviguer(`/ordonnances/${encodeURIComponent(x.lien)}`)}>
                       Voir l'ordonnance
                     </Bouton>
                   )}
@@ -274,7 +261,7 @@ export default function Patient({ d, agir, bientot }) {
             <LigneInfo libelle="Commune">{p.ville}</LigneInfo>
             <LigneInfo libelle="Contact d'urgence">{p.contactUrgence ?? '—'}</LigneInfo>
           </div>
-          <Bouton variante="secondaire" taille="lg" plein className="mt-3" onClick={() => bientot('Modifier mes informations')}>
+          <Bouton variante="secondaire" taille="lg" plein className="mt-3" onClick={() => naviguer('/mon-profil')}>
             Modifier mes informations
           </Bouton>
         </Panneau>

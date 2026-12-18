@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Bouton,
   BoutonIcone,
@@ -51,6 +52,11 @@ export default function Administrateur({ d, agir, bientot }) {
       d.personnel.find((x) => x.fonction === "responsable d'unité" && x.unite === d.unites[0]?.libelle)?.matricule ??
       d.personnel[0]?.matricule,
   );
+  // Membre choisi dans la recherche de l'en-tête.
+  const choisi = useLocation().state?.personnel;
+  useEffect(() => {
+    if (choisi) setSelection(choisi);
+  }, [choisi]);
   const [filtre, setFiltre] = useState('Tous');
   const [tout, setTout] = useState(false);
 

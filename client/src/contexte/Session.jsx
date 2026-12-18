@@ -26,12 +26,15 @@ export function FournisseurSession({ children }) {
     setUtilisateur(null);
   }, []);
 
+  /** Session ouverte par le serveur ailleurs (inscription en ligne). */
+  const etablir = useCallback((u) => setUtilisateur(u), []);
+
   /** À appeler quand l'API répond 401 (session expirée). */
   const sessionPerdue = useCallback(() => setUtilisateur(null), []);
 
   const valeur = useMemo(
-    () => ({ utilisateur, chargement, connecter, deconnecter, sessionPerdue }),
-    [utilisateur, chargement, connecter, deconnecter, sessionPerdue],
+    () => ({ utilisateur, chargement, connecter, deconnecter, sessionPerdue, etablir }),
+    [utilisateur, chargement, connecter, deconnecter, sessionPerdue, etablir],
   );
 
   return <ContexteSession.Provider value={valeur}>{children}</ContexteSession.Provider>;

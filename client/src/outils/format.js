@@ -122,3 +122,41 @@ export function maintenantMinutes() {
   const m = Number(p.find((x) => x.type === 'minute').value);
   return h * 60 + m;
 }
+
+/** « 1962-03-08 » -> « 08/03/1962 » */
+export function dateCourte(texte) {
+  const [a, m, j] = texte.split('-');
+  return `${j}/${m}/${a}`;
+}
+
+/** « 3 au 5 octobre 2026 » ; sur deux mois : « 28 septembre au 2 octobre 2026 ». */
+export function periode(debut, fin) {
+  const [a1, m1, j1] = debut.split('-');
+  const [a2, m2] = fin.split('-');
+  if (a1 === a2 && m1 === m2) return `${Number(j1)} au ${dateFr(fin)}`;
+  if (a1 === a2) return `${jourMois(debut)} au ${dateFr(fin)}`;
+  return `${dateFr(debut)} au ${dateFr(fin)}`;
+}
+
+export const SORTIES = {
+  domicile: 'sortie à domicile',
+  transfert: 'transfert',
+  'autre établissement': 'sortie vers un autre établissement',
+};
+
+export function minuscule(t) {
+  return t ? t.charAt(0).toLowerCase() + t.slice(1) : '';
+}
+
+/** Numéro de sécurité sociale lisible : « 1 62 03 93 048 002 88 ». */
+export function secuLisible(n) {
+  const s = String(n ?? '').replace(/\s/g, '');
+  if (s.length !== 15) return n ?? '';
+  return `${s[0]} ${s.slice(1, 3)} ${s.slice(3, 5)} ${s.slice(5, 7)} ${s.slice(7, 10)} ${s.slice(10, 13)} ${s.slice(13)}`;
+}
+
+/** « Claire Martin » -> { prenom: 'Claire', nom: 'Martin' } (pour un monogramme). */
+export function decouperNom(nomComplet) {
+  const [prenom, ...reste] = String(nomComplet ?? '').split(' ');
+  return { prenom, nom: reste.join(' ') };
+}

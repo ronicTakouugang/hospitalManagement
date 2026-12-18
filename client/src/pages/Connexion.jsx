@@ -1,5 +1,5 @@
 ﻿import { lazy, Suspense, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import '@fontsource/alice';
 import '@fontsource/poppins/600.css';
 import '@fontsource/poppins/700.css';
@@ -143,7 +143,10 @@ export default function Connexion() {
               </form>
 
               <p style={SERIF} className="mt-5 pl-3 text-[17px] text-[#9b9b9b]">
-                Pas encore de compte ? <span className="text-teal-800">Adressez-vous à l'accueil</span>
+                Pas encore de compte ?{' '}
+                <Link to="/inscription" className="text-teal-800 underline-offset-4 hover:underline">
+                  Créer mon espace
+                </Link>
               </p>
             </div>
           </div>

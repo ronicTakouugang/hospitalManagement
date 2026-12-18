@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Bloc,
   Bouton,
@@ -115,7 +116,8 @@ const COLONNES_TRAITEMENTS = [
   },
 ];
 
-export default function Infirmier({ d, bientot }) {
+export default function Infirmier({ d }) {
+  const naviguer = useNavigate();
   const [texte, setTexte] = useState('');
   const [moment, setMoment] = useState(momentActuel);
   const presents = (d.lits ?? []).filter((l) => l.sejour);
@@ -198,7 +200,7 @@ export default function Infirmier({ d, bientot }) {
                 <LigneInfo libelle="Motif">{p.motif}</LigneInfo>
                 <LigneInfo libelle="Médecin">{p.medecin ?? '—'}</LigneInfo>
               </div>
-              <Bouton variante="secondaire" taille="lg" plein className="mt-4" onClick={() => bientot('Dossier patient')}>
+              <Bouton variante="secondaire" taille="lg" plein className="mt-4" onClick={() => naviguer(`/patients/${encodeURIComponent(p.dossier)}`)}>
                 Ouvrir le dossier
               </Bouton>
             </>
