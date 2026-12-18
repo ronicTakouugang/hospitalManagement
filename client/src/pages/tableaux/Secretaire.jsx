@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { creneauxLibres } from '../../../../commun/creneaux.js';
 import {
   BoutonIcone,
   Bouton,
@@ -45,22 +47,18 @@ function etat(r, aujourdhui) {
   return r.statut;
 }
 
+// L'agenda s'affiche de 8 h à 18 h ; les créneaux proposés (9 h à 17 h) sont
+// calculés par la même fonction que la prise de rendez-vous et le serveur.
 const JOUR_DEBUT = 8 * 60;
-const JOUR_FIN = 18 * 60;
 
 /** Créneaux de 30 minutes libres pour un médecin un jour donné. */
-function creneauxLibres(rendezVous, matricule, jour, aujourdhui) {
-  const pris = rendezVous
-    .filter((r) => r.matricule === matricule && r.date === jour && r.statut !== 'annulé')
-    .map((r) => [minutes(r.heure), minutes(r.heure) + r.duree]);
-  const now = jour === aujourdhui ? maintenantMinutes() : -1;
-  const libres = [];
-  for (let m = JOUR_DEBUT; m + 30 <= JOUR_FIN; m += 30) {
-    if (m <= now) continue;
-    if (pris.some(([a, b]) => m < b && m + 30 > a)) continue;
-    libres.push(m);
-  }
-  return libres;
+function libresDuMedecin(rendezVous, matricule, jour, aujourdhui) {
+  return creneauxLibres({
+    date: jour,
+    rendezVous: rendezVous.filter((r) => r.matricule === matricule && r.date === jour),
+    aujourdhui,
+    maintenant: maintenantMinutes(),
+  });
 }
 
 function ColonneAgenda({ rendezVous, aujourdhui, debut }) {
@@ -205,10 +203,11 @@ export default function Secretaire({ d, bientot, changerJour }) {
   const [texte, setTexte] = useState('');
   const [selection, setSelection] = useState(d.medecins.find((m) => m.matricule === 'P001')?.matricule ?? d.medecins[0]?.matricule);
   const [vue, setVue] = useState('Jour');
+  const naviguer = useNavigate();
 
   const liste = d.medecins.filter((m) => `${m.prenom} ${m.nom}`.toLowerCase().includes(texte.trim().toLowerCase()));
   const m = d.medecins.find((x) => x.matricule === selection) ?? d.medecins[0];
-  const libres = m ? creneauxLibres(d.rendezVous, m.matricule, d.jour, d.aujourdhui) : [];
+  const libres = m ? libresDuMedecin(d.rendezVous, m.matricule, d.jour, d.aujourdhui) : [];
   const estAujourdhui = d.jour === d.aujourdhui;
 
   return (
@@ -296,7 +295,7 @@ export default function Secretaire({ d, bientot, changerJour }) {
           ) : (
             <div className="mt-4 grid grid-cols-2 gap-2">
               {libres.slice(0, 6).map((c) => (
-                <Bouton key={c} variante="contour" rond onClick={() => bientot(`Planifier un rendez-vous à ${heureDepuisMinutes(c)}`)}>
+                <Bouton key={c} variante="contour" rond onClick={() => naviguer('/rendez-vous/nouveau', { state: { depart: { matricule: m.matricule, date: d.jour, heure: c } } })}>
                   {heureDepuisMinutes(c)}
                 </Bouton>
               ))}

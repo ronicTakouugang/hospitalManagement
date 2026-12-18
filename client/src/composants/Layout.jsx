@@ -9,7 +9,8 @@ import { Icone } from './Ui.jsx';
 // Rail de navigation par rôle : [icône, libellé, page]. Une entrée sans
 // page annonce un écran prévu à une prochaine étape du projet. L'entrée
 // active est celle de la page affichée ; le dossier patient et les
-// ordonnances relèvent de l'entrée « patients » (l'accueil pour le patient).
+// ordonnances relèvent de l'entrée « patients » (l'accueil pour le patient) et
+// la prise de rendez-vous de l'entrée « calendrier ».
 const ACCUEIL = '/tableau-de-bord';
 const RAIL = {
   médecin: [['accueil', 'Accueil'], ['activite', 'Activité'], ['patients', 'Mes patients', ACCUEIL], ['document', 'Prescriptions'], ['cible', 'Objectifs']],
@@ -22,6 +23,7 @@ const RAIL = {
 
 function estActive(icone, page, pathname, role) {
   if (page === pathname) return true;
+  if (pathname.startsWith('/rendez-vous/')) return icone === 'calendrier';
   if (/^\/(patients|ordonnances)\//.test(pathname)) return icone === (role === 'patient' ? 'accueil' : 'patients');
   return false;
 }

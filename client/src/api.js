@@ -1,9 +1,11 @@
 export class ErreurApi extends Error {
-  constructor(statut, message, erreurs = null) {
+  constructor(statut, message, erreurs = null, code = null) {
     super(message);
     this.statut = statut;
     /** Messages par champ, quand le serveur en renvoie : { email: '...' } */
     this.erreurs = erreurs;
+    /** Cas métier précis, quand le serveur le nomme : 'creneau_pris'... */
+    this.code = code;
   }
 }
 
@@ -35,6 +37,7 @@ export async function api(chemin, { methode = 'GET', corps } = {}) {
       reponse.status,
       donnees?.message ?? 'Le serveur ne répond pas. Réessayez dans un instant.',
       donnees?.erreurs ?? null,
+      donnees?.code ?? null,
     );
   }
   return donnees;

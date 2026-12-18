@@ -148,7 +148,7 @@ export default function Patient({ d, agir, bientot }) {
           <Panneau className="mt-5 px-8 py-6">
             <Vide
               texte="Vous n'avez aucun rendez-vous à venir."
-              action={() => bientot('Prendre un rendez-vous')}
+              action={() => naviguer('/rendez-vous/nouveau')}
               libelleAction="Prendre un rendez-vous"
             />
           </Panneau>
@@ -158,7 +158,7 @@ export default function Patient({ d, agir, bientot }) {
         <div className="mt-5 grid grid-cols-2 gap-5">
           <button
             type="button"
-            onClick={() => bientot('Prendre un rendez-vous')}
+            onClick={() => naviguer('/rendez-vous/nouveau')}
             data-etat="actif"
             className="ui-interactif carte-cliquable flex items-center gap-4 rounded-panneau px-6 py-5"
           >
@@ -191,7 +191,7 @@ export default function Patient({ d, agir, bientot }) {
         {/* Rendez-vous à venir */}
         <TitrePanneau className="mt-6">Rendez-vous à venir</TitrePanneau>
         {suivants.length === 0 && (
-          <Vide texte="Aucun autre rendez-vous prévu." action={() => bientot('Prendre un rendez-vous')} libelleAction="En prendre un" />
+          <Vide texte="Aucun autre rendez-vous prévu." action={() => naviguer('/rendez-vous/nouveau')} libelleAction="En prendre un" />
         )}
         <Cascade
           className="mt-3 space-y-3"
@@ -228,7 +228,7 @@ export default function Patient({ d, agir, bientot }) {
           {parcours.length === 0 ? (
             <Vide
               texte="Votre parcours de soin apparaîtra ici après votre première consultation."
-              action={() => bientot('Prendre un rendez-vous')}
+              action={() => naviguer('/rendez-vous/nouveau')}
               libelleAction="Prendre un rendez-vous"
             />
           ) : (

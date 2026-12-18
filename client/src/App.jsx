@@ -8,6 +8,7 @@ import DossierPatient from './pages/DossierPatient.jsx';
 import { ModifierFiche, NouvelleFiche } from './pages/FichePatient.jsx';
 import Ordonnance from './pages/Ordonnance.jsx';
 import Inscription from './pages/Inscription.jsx';
+import PriseRendezVous from './pages/PriseRendezVous.jsx';
 
 const SOIGNANTS = ['médecin', 'infirmier', 'secrétaire médicale', "responsable d'unité"];
 const SECRETAIRE = ['secrétaire médicale'];
@@ -67,6 +68,14 @@ export default function App() {
           element={
             <RouteProtegee roles={SOIGNANTS}>
               <DossierPatient />
+            </RouteProtegee>
+          }
+        />
+        <Route
+          path="/rendez-vous/nouveau"
+          element={
+            <RouteProtegee roles={['patient', ...SECRETAIRE]}>
+              <PriseRendezVous />
             </RouteProtegee>
           }
         />

@@ -11,6 +11,7 @@ export const ECRANS = [
   { motif: '/patients/:dossier/modifier', titre: 'Modifier la fiche patient', retour: (p) => `/patients/${p.dossier}`, outils: false },
   { motif: '/patients/:dossier', titre: 'Dossier patient', retour: () => '/tableau-de-bord' },
   { motif: '/ordonnances/:numero', titre: 'Ordonnance', retour: () => '/tableau-de-bord' },
+  { motif: '/rendez-vous/nouveau', titre: 'Prendre un rendez-vous', retour: () => '/tableau-de-bord' },
   { motif: '/inscription', titre: 'Créer mon espace patient', retour: () => '/', outils: false },
 ];
 
